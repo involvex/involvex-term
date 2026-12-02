@@ -118,6 +118,8 @@ listing live: https://apps.microsoft.com/detail/9NBNBH9CJ507
 ## Learned preferences
 
 - Dual-channel: keep GitHub NSIS + Store APPX; do not run `msstore init` (Bun).
+- Line endings: root `.gitattributes` forces LF (`* text=auto eol=lf`). After
+  Prettier on Windows, trust `git diff` over a dirty `git status` (phantom M).
 
 ## Learned workspace facts
 
