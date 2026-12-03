@@ -14,12 +14,10 @@ added.
 
 ## Now
 
-- [ ] FEAT-028: Read-only inline diff preview from Changes row
+- [ ] FEAT-022: Per-project auto-start profile
 
 ## Later
 
-- [ ] FEAT-029: Changes row actions (Reveal / Copy path)
-- [ ] FEAT-022: Per-project auto-start profile
 - [ ] FEAT-018: Built-in snippet templates
 - [ ] FEAT-030: Named session layouts
 - [ ] FEAT-020: Animated quake dropdown (respect reduced-motion)
@@ -33,9 +31,12 @@ added.
 - [ ] Share plugin API git/prompt: free announcement draft in SHARE.md
 - [ ] Share focus-trap tests: free announcement draft in SHARE.md
 - [ ] Share recent commits menu: free announcement draft in SHARE.md
+- [ ] Share Changes diff preview: free announcement draft in SHARE.md
 
 ## Done
 
+- [x] FEAT-028: Read-only inline diff preview from Changes row
+- [x] FEAT-029: Changes row actions (Reveal / Copy path)
 - [x] FEAT-016 (scoped): Recent commits list in Git footer menu (last 5
       `--oneline`, click copies hash/subject)
 - [x] FEAT-027: Focus-trap unit tests + ProcessManager modal audit
@@ -52,8 +53,8 @@ added.
 - Tabs, split panes (horizontal + vertical), find, command palette, session
   restore, tray, quake dropdown
 - Git footer: branch/dirty/ahead/behind/stash, fetch/pull/push/stash actions,
-  read-only Changes + Recent commits lists, live OSC 7 cwd
-  (PowerShell/cmd/WSL/Linux bash+zsh)
+  read-only Changes (diff preview + Reveal/Copy) + Recent commits, live OSC 7
+  cwd (PowerShell/cmd/WSL/Linux bash+zsh)
 - OpenCode: launch/continue, PATH detect, footer status, session picker,
   agent-aware pane/tab labels (busy/idle cue)
 - Shell memory: recent dirs MRU, clipboard history ring (`Ctrl+Shift+V`),
@@ -98,12 +99,12 @@ where practical.
 
 Read-only git affordances. **No commit/stage UI** — use the shell.
 
-| ID                | Item                                                                           | Why shippable                                                                           | Verify                                                            |
-| ----------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| FEAT-016 (scoped) | Recent commits list in Git footer menu (last 5 `--oneline`, read-only)         | `getGitDetails`/menu pattern exists; cheap git spawn behind menu open                   | unit: parse output; manual: click commit copies hash/subject      |
-| FEAT-028          | Read-only inline diff preview from Changes row (`git diff -- <path>` in modal) | `listChanges()` already returns paths/status; modal + IPC handler pattern established   | unit: diff parser/empty states; manual: staged/unstaged/untracked |
-| FEAT-029          | Changes row actions: Reveal in Explorer, Copy relative path                    | `shell:showItemInFolder` and clipboard IPC already exposed                              | manual: actions work from footer Changes view                     |
-| FEAT-022          | Per-project auto-start profile (map repo root/cwd to profile)                  | `ptySpawn` accepts `profileId`; cwd tracked by OSC 7; settings schema is zod-extensible | unit: mapping resolver; manual: open repo gets mapped profile     |
+| ID                | Item                                                                   | Why shippable                                                                           | Verify                                                              |
+| ----------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| FEAT-016 (scoped) | Recent commits list in Git footer menu (last 5 `--oneline`, read-only) | `getGitDetails`/menu pattern exists; cheap git spawn behind menu open                   | unit: parse output; manual: click commit copies hash/subject        |
+| FEAT-028          | ~~Read-only inline diff preview from Changes row~~ (shipped)           | `git:diff` + DiffPreviewModal; caps for size/lines/binary                               | unit: capDiffText + path resolve; manual: staged/unstaged/untracked |
+| FEAT-029          | ~~Changes row actions: Reveal / Copy path~~ (shipped)                  | Row + modal actions via existing shell/clipboard IPC                                    | manual: actions work from footer Changes view                       |
+| FEAT-022          | Per-project auto-start profile (map repo root/cwd to profile)          | `ptySpawn` accepts `profileId`; cwd tracked by OSC 7; settings schema is zod-extensible | unit: mapping resolver; manual: open repo gets mapped profile       |
 
 ## v0.14 — Memory & session ergonomics
 

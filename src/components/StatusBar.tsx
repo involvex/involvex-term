@@ -14,6 +14,8 @@ import {
 	termApi,
 	type AppSettings,
 	type BranchList,
+	type FileDiffResult,
+	type GitChangeEntry,
 	type GitChanges,
 	type GitCommitEntry,
 	type GitStatus,
@@ -21,6 +23,7 @@ import {
 	type OpencodeStatus,
 	type SysStats,
 } from '../types'
+import DiffPreviewModal from './DiffPreviewModal'
 import TermContextMenu, {
 	type ContextMenuItem,
 	type TermContextMenuState,
@@ -129,6 +132,9 @@ export const GitWidget = memo(function GitWidget({
 	const [view, setView] = useState<'main' | 'branches' | 'changes' | 'commits'>(
 		'main',
 	)
+	const [diffOpen, setDiffOpen] = useState(false)
+	const [diffLoading, setDiffLoading] = useState(false)
+	const [diffResult, setDiffResult] = useState<FileDiffResult | null>(null)
 	/** Cwd of the in-flight details fetch (dedupes menu re-opens). */
 	const detailsInFlight = useRef<string | null>(null)
 	/** Last completed details fetch per cwd — re-opens within TTL reuse it. */
@@ -408,6 +414,55 @@ export const GitWidget = memo(function GitWidget({
 		setOpen(false)
 	}
 
+	const absChangePath = (rel: string): string | null => {
+		const root = status.repoRoot
+		if (!root || !rel) return null
+		const parts = rel.split(/[/\\]+/).filter(p => p && p !== '.' && p !== '..')
+		if (parts.length === 0) return null
+		return [root.replace(/[/\\]+$/, ''), ...parts].join(
+			root.includes('\\') ? '\\' : '/',
+		)
+	}
+
+	const copyChangePath = async (entry: {path: string}) => {
+		const api = termApi()
+		if (!api) return
+		await api.clipboardWrite(entry.path)
+		onToast?.('Path copied')
+	}
+
+	const revealChange = async (entry: {path: string}) => {
+		const api = termApi()
+		const abs = absChangePath(entry.path)
+		if (!api || !abs) return
+		await api.showItemInFolder(abs)
+	}
+
+	const openDiff = async (entry: GitChangeEntry) => {
+		const api = termApi()
+		if (!api || !status.cwd) return
+		setOpen(false)
+		setDiffOpen(true)
+		setDiffLoading(true)
+		setDiffResult(null)
+		try {
+			const result = await api.gitDiff(status.cwd, entry.path, entry.kind)
+			setDiffResult(result)
+		} catch (e) {
+			setDiffResult({
+				path: entry.path,
+				kind: entry.kind,
+				text: '',
+				truncated: false,
+				binary: false,
+				empty: false,
+				error: e instanceof Error ? e.message : String(e),
+			})
+		} finally {
+			setDiffLoading(false)
+		}
+	}
+
 	const changeRows = (section: string, entries: GitChanges['staged']) =>
 		entries.length === 0 ? null : (
 			<>
@@ -415,11 +470,44 @@ export const GitWidget = memo(function GitWidget({
 				{entries.map(e => (
 					<div
 						key={`${e.kind}-${e.path}`}
-						className="footer-menu-meta footer-menu-change"
-						title={e.path}
+						className="footer-menu-change-row"
 					>
-						<span className="footer-menu-change-status">{e.status}</span>{' '}
-						{shortPath(e.path, 42)}
+						<button
+							type="button"
+							className="footer-menu-item footer-menu-change"
+							title={`${e.path}\nClick to preview diff`}
+							disabled={loading}
+							onClick={() => void openDiff(e)}
+						>
+							<span className="footer-menu-change-status">{e.status}</span>{' '}
+							{shortPath(e.path, 36)}
+						</button>
+						<button
+							type="button"
+							className="footer-menu-change-action"
+							title="Copy relative path"
+							aria-label={`Copy path ${e.path}`}
+							disabled={loading}
+							onClick={ev => {
+								ev.stopPropagation()
+								void copyChangePath(e)
+							}}
+						>
+							Copy
+						</button>
+						<button
+							type="button"
+							className="footer-menu-change-action"
+							title="Reveal in Explorer"
+							aria-label={`Reveal ${e.path}`}
+							disabled={loading}
+							onClick={ev => {
+								ev.stopPropagation()
+								void revealChange(e)
+							}}
+						>
+							Reveal
+						</button>
 					</div>
 				))}
 			</>
@@ -669,6 +757,31 @@ export const GitWidget = memo(function GitWidget({
 						</>
 					)}
 				</FooterMenu>
+			)}
+			{diffOpen && (
+				<DiffPreviewModal
+					result={diffResult}
+					loading={diffLoading}
+					onClose={() => {
+						setDiffOpen(false)
+						setDiffResult(null)
+						setDiffLoading(false)
+					}}
+					onCopyPath={
+						diffResult
+							? () => {
+									void copyChangePath(diffResult)
+								}
+							: undefined
+					}
+					onReveal={
+						diffResult
+							? () => {
+									void revealChange(diffResult)
+								}
+							: undefined
+					}
+				/>
 			)}
 		</>
 	)

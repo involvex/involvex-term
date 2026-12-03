@@ -3,11 +3,15 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {
+	capDiffText,
+	DIFF_MAX_CHARS,
+	DIFF_MAX_LINES,
 	getRemoteUrl,
 	invalidateGitCache,
 	parseNameStatus,
 	parseOnelineLog,
 	REMOTE_URL_TTL_MS,
+	resolveRepoRelativePath,
 } from '../../electron/gitEngine.ts'
 
 describe('parseOnelineLog (FEAT-016)', () => {
@@ -142,5 +146,83 @@ describe('getRemoteUrl cache (FEAT-019)', () => {
 		await getRemoteUrl(root, 'upstream', {lookup, now: () => t0})
 		await getRemoteUrl(root, 'origin', {lookup, now: () => t0})
 		expect(seen).toEqual(['origin', 'upstream'])
+	})
+})
+
+describe('resolveRepoRelativePath (FEAT-028)', () => {
+	it('joins a relative path under the repo root', () => {
+		const root = path.join('D:', 'repos', 'demo')
+		const abs = resolveRepoRelativePath(root, 'src/App.tsx')
+		expect(abs).toBe(path.resolve(root, 'src', 'App.tsx'))
+	})
+
+	it('rejects absolute paths, NUL, and traversal', () => {
+		const root = path.join('D:', 'repos', 'demo')
+		expect(resolveRepoRelativePath(root, '')).toBeNull()
+		expect(resolveRepoRelativePath(root, 'a\0b')).toBeNull()
+		expect(resolveRepoRelativePath(root, '../outside')).toBeNull()
+		expect(resolveRepoRelativePath(root, 'foo/../../outside')).toBeNull()
+		expect(resolveRepoRelativePath(root, path.resolve(root, 'x'))).toBeNull()
+	})
+
+	it('accepts the rename new-path style from parseNameStatus', () => {
+		const root = path.join('D:', 'repos', 'demo')
+		const entries = parseNameStatus(
+			'R100\told/name.ts\tnew/name.ts\n',
+			'unstaged',
+		)
+		expect(entries[0]?.path).toBe('new/name.ts')
+		expect(resolveRepoRelativePath(root, entries[0]!.path)).toBe(
+			path.resolve(root, 'new', 'name.ts'),
+		)
+	})
+})
+
+describe('capDiffText (FEAT-028)', () => {
+	it('marks empty diffs', () => {
+		expect(capDiffText('')).toEqual({
+			text: '',
+			truncated: false,
+			binary: false,
+			empty: true,
+		})
+		expect(capDiffText('  \n')).toEqual({
+			text: '',
+			truncated: false,
+			binary: false,
+			empty: true,
+		})
+	})
+
+	it('flags binary / NUL payloads', () => {
+		expect(capDiffText('Binary files a and b differ\n')).toEqual({
+			text: '',
+			truncated: false,
+			binary: true,
+			empty: false,
+		})
+		expect(capDiffText('diff\0oops')).toEqual({
+			text: '',
+			truncated: false,
+			binary: true,
+			empty: false,
+		})
+	})
+
+	it('truncates by line and character caps', () => {
+		const manyLines = Array.from(
+			{length: DIFF_MAX_LINES + 50},
+			(_, i) => `line ${i}`,
+		).join('\n')
+		const byLines = capDiffText(manyLines)
+		expect(byLines.truncated).toBe(true)
+		expect(byLines.text.split('\n')).toHaveLength(DIFF_MAX_LINES)
+		expect(byLines.binary).toBe(false)
+		expect(byLines.empty).toBe(false)
+
+		const huge = 'x'.repeat(DIFF_MAX_CHARS + 10)
+		const byChars = capDiffText(huge)
+		expect(byChars.truncated).toBe(true)
+		expect(byChars.text.length).toBe(DIFF_MAX_CHARS)
 	})
 })

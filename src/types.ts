@@ -79,6 +79,16 @@ export interface GitCommitEntry {
 	subject: string
 }
 
+export interface FileDiffResult {
+	path: string
+	kind: GitChangeKind
+	text: string
+	truncated: boolean
+	binary: boolean
+	empty: boolean
+	error?: string
+}
+
 export type GitActionResult = {ok: boolean; error?: string}
 
 export interface ShellProfile {
@@ -361,6 +371,11 @@ export interface TermApiShape {
 	gitStash: (cwd: string) => Promise<GitActionResult>
 	gitStashPop: (cwd: string) => Promise<GitActionResult>
 	gitChanges: (cwd: string) => Promise<GitChanges>
+	gitDiff: (
+		cwd: string,
+		filePath: string,
+		kind: GitChangeKind,
+	) => Promise<FileDiffResult>
 	gitCommits: (cwd: string) => Promise<GitCommitEntry[]>
 	onGitChanged: (
 		cb: (msg: {tabId: string} & Partial<GitStatus>) => void,
