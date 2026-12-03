@@ -110,7 +110,7 @@ bun run format:check
 
 ## Current work
 
-See `ROADMAP.md` (**Now**: FEAT-028 inline diff preview). Microsoft Store
+See `ROADMAP.md` (**Now**: FEAT-022 per-project auto-start profile). Microsoft Store
 listing live: https://apps.microsoft.com/detail/9NBNBH9CJ507
 (`9NBNBH9CJ507`). Dual-channel NSIS + Store APPX; Store updates via
 `bun run build:store` / `publish:store`. See `docs/STORE.md`.

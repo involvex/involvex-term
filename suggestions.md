@@ -22,6 +22,8 @@ keep IDs stable. Grouped release view lives in [`ROADMAP.md`](ROADMAP.md).
 | FEAT-024 | Recent directories in new-tab menu + palette (v0.10)          |
 | FEAT-025 | Sys stats loop skips when footer sys hidden / window hidden   |
 | FEAT-021 | High-contrast theme preset + forced-colors chrome             |
+| FEAT-028 | Read-only Changes row diff preview modal (`git:diff`)         |
+| FEAT-029 | Changes row Reveal in Explorer + Copy relative path           |
 
 ## High Priority (v0.12 candidates)
 
@@ -39,8 +41,8 @@ keep IDs stable. Grouped release view lives in [`ROADMAP.md`](ROADMAP.md).
 | FEAT-017 | Configuration | ~~Custom notification sound file for background-pane completion~~ (shipped) | Low    | Low    | `terminal.completionSound` + HTMLAudioElement        |
 | FEAT-019 | Performance   | ~~Cache git remote URLs per repo root with TTL/invalidation~~ (shipped)     | Low    | Low    | `remoteUrlCache` in `gitEngine.ts`                   |
 | FEAT-022 | Configuration | Per-project auto-start profile (repo root/cwd mapping → profile)            | Medium | Medium | `ptySpawn` takes profileId; OSC7 cwd tracked         |
-| FEAT-028 | Git workflow  | Read-only inline diff preview modal from Changes row (`git diff -- <path>`) | Medium | Medium | `listChanges()` + modal/IPC patterns exist           |
-| FEAT-029 | Git workflow  | Changes row actions: Reveal in Explorer, Copy relative path                 | Low    | Low    | `shell:showItemInFolder` + clipboard IPC exist       |
+| FEAT-028 | Git workflow  | ~~Read-only inline diff preview modal from Changes row~~ (shipped)          | Medium | Medium | `git:diff` + DiffPreviewModal; size/line caps        |
+| FEAT-029 | Git workflow  | ~~Changes row actions: Reveal / Copy path~~ (shipped)                       | Low    | Low    | Row + modal actions via existing shell/clipboard IPC |
 | FEAT-016 | Git workflow  | ~~Recent commits list in Git footer (last 5, read-only)~~ **shipped**       | Low    | Medium | Footer menu + `git:commits` IPC; full graph deferred |
 
 ## Low Priority (v0.14 / later)

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Git footer Changes: click a row for a read-only capped `git diff` preview
+  modal; Copy path and Reveal in Explorer on each row (FEAT-028, FEAT-029)
 - Git footer **Recent commits…**: last 5 `--oneline` entries (read-only);
   click copies `hash subject` (FEAT-016)
 - Focus-trap unit tests (Tab / Shift+Tab cycle, restore on close); Process

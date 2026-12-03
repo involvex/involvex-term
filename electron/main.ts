@@ -19,6 +19,7 @@ import {buildEnvHooks} from './envHooks.js'
 import {
 	checkoutBranch,
 	fetchRemote,
+	fileDiff,
 	getGitDetails,
 	getGitStatus,
 	getRemoteUrl,
@@ -626,6 +627,17 @@ function registerIpc() {
 	)
 	ipcMain.handle('git:changes', async (_e, {cwd}: {cwd: string}) =>
 		listChanges(cwd),
+	)
+	ipcMain.handle(
+		'git:diff',
+		async (
+			_e,
+			{
+				cwd,
+				path: filePath,
+				kind,
+			}: {cwd: string; path: string; kind: 'staged' | 'unstaged' | 'untracked'},
+		) => fileDiff(cwd, filePath, kind),
 	)
 	ipcMain.handle('git:commits', async (_e, {cwd}: {cwd: string}) =>
 		listRecentCommits(cwd),

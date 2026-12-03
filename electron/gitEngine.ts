@@ -480,3 +480,132 @@ export async function listRecentCommits(
 		return []
 	}
 }
+
+/** Soft caps for FEAT-028 read-only diff preview (keep the modal snappy). */
+export const DIFF_MAX_CHARS = 100_000
+export const DIFF_MAX_LINES = 2_000
+
+export interface FileDiffResult {
+	path: string
+	kind: GitChangeKind
+	text: string
+	truncated: boolean
+	binary: boolean
+	empty: boolean
+	error?: string
+}
+
+/**
+ * Resolve a git name-status relative path under the repo root.
+ * Rejects absolute paths, NUL, and `..` traversal. Exported for tests.
+ */
+export function resolveRepoRelativePath(
+	repoRoot: string,
+	relPath: string,
+): string | null {
+	if (!relPath || relPath.includes('\0')) return null
+	const trimmed = relPath.trim()
+	if (!trimmed || path.isAbsolute(trimmed)) return null
+	// Normalize separators then reject any `..` segment.
+	const parts = trimmed.split(/[/\\]+/).filter(p => p && p !== '.')
+	if (parts.length === 0 || parts.some(p => p === '..')) return null
+	const abs = path.resolve(repoRoot, ...parts)
+	const root = path.resolve(repoRoot)
+	const rootPrefix = root.endsWith(path.sep) ? root : root + path.sep
+	if (abs !== root && !abs.startsWith(rootPrefix)) return null
+	return abs
+}
+
+/** Cap / classify raw `git diff` text. Exported for unit tests. */
+export function capDiffText(raw: string): {
+	text: string
+	truncated: boolean
+	binary: boolean
+	empty: boolean
+} {
+	if (!raw || !raw.trim()) {
+		return {text: '', truncated: false, binary: false, empty: true}
+	}
+	if (raw.includes('\0') || /Binary files .+ differ/i.test(raw)) {
+		return {text: '', truncated: false, binary: true, empty: false}
+	}
+	let text = raw
+	let truncated = false
+	const lines = text.split('\n')
+	if (lines.length > DIFF_MAX_LINES) {
+		text = lines.slice(0, DIFF_MAX_LINES).join('\n')
+		truncated = true
+	}
+	if (text.length > DIFF_MAX_CHARS) {
+		text = text.slice(0, DIFF_MAX_CHARS)
+		truncated = true
+	}
+	return {text, truncated, binary: false, empty: false}
+}
+
+function relPathForGit(repoRoot: string, absPath: string): string {
+	return path.relative(repoRoot, absPath).split(path.sep).join('/')
+}
+
+/**
+ * Read-only per-file diff for the footer Changes preview (FEAT-028).
+ * Staged → `git diff --cached`; unstaged → `git diff`; untracked →
+ * `git diff --no-index` against `/dev/null` (Git for Windows accepts it).
+ */
+export async function fileDiff(
+	cwd: string,
+	filePath: string,
+	kind: GitChangeKind,
+): Promise<FileDiffResult> {
+	const base: FileDiffResult = {
+		path: filePath,
+		kind,
+		text: '',
+		truncated: false,
+		binary: false,
+		empty: true,
+	}
+	const root = resolveRepo(cwd)
+	if (!root) return {...base, empty: false, error: 'Not a git repository'}
+	const abs = resolveRepoRelativePath(root, filePath)
+	if (!abs) return {...base, empty: false, error: 'Invalid path'}
+	const rel = relPathForGit(root, abs)
+
+	try {
+		const git = simpleGit(root)
+		let raw: string
+		if (kind === 'staged') {
+			raw = await git.raw(['diff', '--cached', '--', rel])
+		} else if (kind === 'unstaged') {
+			raw = await git.raw(['diff', '--', rel])
+		} else {
+			raw = await git.raw(['diff', '--no-index', '--', '/dev/null', rel])
+		}
+		const capped = capDiffText(typeof raw === 'string' ? raw : '')
+		return {path: filePath, kind, ...capped}
+	} catch (e) {
+		// `git diff` / `--no-index` may exit 1 when differences exist; simple-git
+		// usually still resolves, but recover stdout from the error if present.
+		const err = e as {
+			exitCode?: number
+			stdOut?: string
+			stdout?: string
+			message?: string
+		}
+		const recovered =
+			typeof err.stdOut === 'string'
+				? err.stdOut
+				: typeof err.stdout === 'string'
+					? err.stdout
+					: ''
+		if ((err.exitCode === 1 || recovered) && recovered) {
+			const capped = capDiffText(recovered)
+			return {path: filePath, kind, ...capped}
+		}
+		return {
+			...base,
+			empty: false,
+			error: gitErr(e) || 'Failed to read diff',
+		}
+	}
+}

@@ -36,6 +36,19 @@ export interface TermApi {
 		unstaged: Array<{path: string; status: string; kind: string}>
 		untracked: Array<{path: string; status: string; kind: string}>
 	}>
+	gitDiff: (
+		cwd: string,
+		filePath: string,
+		kind: 'staged' | 'unstaged' | 'untracked',
+	) => Promise<{
+		path: string
+		kind: string
+		text: string
+		truncated: boolean
+		binary: boolean
+		empty: boolean
+		error?: string
+	}>
 	gitCommits: (cwd: string) => Promise<Array<{hash: string; subject: string}>>
 	onGitChanged: (
 		cb: (msg: {tabId: string} & Record<string, unknown>) => void,
@@ -289,6 +302,8 @@ const api: TermApi = {
 	gitStash: cwd => ipcRenderer.invoke('git:stash', {cwd}),
 	gitStashPop: cwd => ipcRenderer.invoke('git:stashPop', {cwd}),
 	gitChanges: cwd => ipcRenderer.invoke('git:changes', {cwd}),
+	gitDiff: (cwd, filePath, kind) =>
+		ipcRenderer.invoke('git:diff', {cwd, path: filePath, kind}),
 	gitCommits: cwd => ipcRenderer.invoke('git:commits', {cwd}),
 	onGitChanged: cb => sub('git:changed', cb as never),
 	onGitChangedFor: (tabId, cb) => sub(`git:changed-${tabId}`, cb as never),
