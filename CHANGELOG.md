@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.10.1] - 2026-12-03
+
+### Added
+
+- Changes row diff preview and path actions
+- recent commits in Git footer menu
+- focus-trap tests and ProcessManager audit
+- plugin git snapshot and pty onPrompt
+- cache git remote URL per repo root
+- custom background completion sound
+- opt-in spoken background completion (#53)
+- plugin trust gate before first load
+- Microsoft Store APPX channel and certification hardening (#50)
+
+### Fixed
+
+- silence unused sel in focusTrap test stub
+
+### Changed
+
+- chore: pin LF via .gitattributes
+- chore: sync bun.lock with term-sdk 0.1.1
+- build(deps-dev): bump typescript-eslint from 8.72.2 to 8.74.0 (#59)
+- build(deps): bump systeminformation from 5.33.19 to 5.33.26 (#60)
+- build(deps-dev): bump electron from 45.4.1 to 45.5.0 (#61)
+- docs: refresh roadmap and backlog with verified shipable phases
+- style(docs): reformat Microsoft Store badge markup across multiple lines
+- docs: official Microsoft Store badge on Pages and README
+- docs: Microsoft Store listing is live
+- docs: Store listing assets and Partner Center follow-up (#51)
+
 ## [Unreleased]
 
 ### Added
