@@ -7,10 +7,10 @@ Track progress by moving items into `CHANGELOG.md` when shipped. Stable backlog
 IDs (FEAT-###) live in [`suggestions.md`](suggestions.md); this roadmap groups
 them into realistic release phases.
 
-**Verification baseline (2026-11-28, `main` @ 2c0d20a):** `bunx tsc --noEmit`,
-`bun run lint`, `bun run format:check`, and `bun test` (285 pass / 0 fail)
-all green. Items below were checked against current code seams before being
-added.
+**Verification baseline (2026-12-06, `main` @ f9b3fdc):** `bunx tsc --noEmit`,
+`bun run lint`, `bun run format:check`, and `bun test` (319 pass / 5 skip /
+0 fail) all green after Dependabot merges (electron 45.6, eslint 10.16).
+Items below were checked against current code seams before being added.
 
 ## Now
 
@@ -18,23 +18,16 @@ added.
 
 ## Later
 
-- [ ] FEAT-018: Built-in snippet templates
-- [ ] FEAT-030: Named session layouts
-- [ ] FEAT-020: Animated quake dropdown (respect reduced-motion)
-- [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
-- [ ] FEAT-032: Raise coverage for panes + focusTrap
-- [ ] FEAT-033: Windows CI job for `bun run build:electron`
-- [ ] Share plugin trust gate: free announcement draft in SHARE.md
-- [ ] Share completion speech: free announcement draft in SHARE.md
-- [ ] Share completion sound: free announcement draft in SHARE.md
-- [ ] Share remote URL cache: free announcement draft in SHARE.md
-- [ ] Share plugin API git/prompt: free announcement draft in SHARE.md
-- [ ] Share focus-trap tests: free announcement draft in SHARE.md
-- [ ] Share recent commits menu: free announcement draft in SHARE.md
-- [ ] Share Changes diff preview: free announcement draft in SHARE.md
+1. [ ] FEAT-018: Built-in snippet templates (static data + palette “add”)
+2. [ ] FEAT-032: Raise coverage for `panes.ts` (focusTrap done in FEAT-027)
+3. [ ] FEAT-033: Windows CI job for `bun run build:electron`
+4. [ ] FEAT-030: Named session layouts
+5. [ ] FEAT-020: Animated quake dropdown (respect reduced-motion)
+6. [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
 
 ## Done
 
+- [x] Dependency bumps: electron 45.6, eslint 10.16 (Dependabot, 2026-12-06)
 - [x] FEAT-028: Read-only inline diff preview from Changes row
 - [x] FEAT-029: Changes row actions (Reveal / Copy path)
 - [x] FEAT-016 (scoped): Recent commits list in Git footer menu (last 5
