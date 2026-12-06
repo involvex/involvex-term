@@ -49,7 +49,7 @@ keep IDs stable. Grouped release view lives in [`ROADMAP.md`](ROADMAP.md).
 
 | ID       | Category      | Description                                                                         | Impact | Effort | Why now / seam                                                  |
 | -------- | ------------- | ----------------------------------------------------------------------------------- | ------ | ------ | --------------------------------------------------------------- |
-| FEAT-018 | Productivity  | Bundled snippet templates (Git/Bun/OpenCode/Docker/shell) with "add to snippets"    | Low    | Low    | `SnippetSchema` + palette already present                       |
+| FEAT-018 | Productivity  | ~~Bundled snippet templates~~ (shipped)                                             | Low    | Low    | Palette “Add snippet: …” + `snippetTemplates.ts`                |
 | FEAT-020 | UX            | Animated quake dropdown open/close (respect reduced-motion)                         | Low    | Medium | `electron/quake.ts` owns bounds; additive                       |
 | FEAT-030 | Productivity  | Named session layouts (save/restore tabs+panes+ratios by name)                      | Medium | Medium | `session.json` already serializes layout                        |
 | FEAT-031 | Configuration | Opt-in sync of recent dirs/commands in Gist portable subset (clipboard stays local) | Low    | Medium | `settingsSync.ts` portable subset + `shellMemory.ts` separation |

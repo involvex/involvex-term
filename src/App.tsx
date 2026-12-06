@@ -22,6 +22,10 @@ import {
 } from './lib/agentLabels'
 import {defaultAgentTools, resolveActiveAgent} from './lib/agents'
 import {playCompletionSound} from './lib/completionSound'
+import {
+	SNIPPET_TEMPLATES,
+	templateToSnippet,
+} from './lib/snippetTemplates'
 import {speakBackgroundCompletion} from './lib/completionSpeech'
 import {focusPaneInTabs} from './lib/focusPane'
 import {matchHotkey} from './lib/hotkeys'
@@ -1718,6 +1722,24 @@ export default function App() {
 				title: 'About Involvex-Term',
 				run: () => setShowAbout(true),
 			},
+			...SNIPPET_TEMPLATES.map(t => ({
+				id: `cmd:snippet-tpl-${t.id}`,
+				title: `Add snippet: ${t.name}`,
+				hint: t.command,
+				run: () => {
+					const ids = new Set(settings.terminal.snippets.map(s => s.id))
+					const snip = templateToSnippet(t, ids)
+					saveSettings({
+						...settings,
+						terminal: {
+							...settings.terminal,
+							snippets: [...settings.terminal.snippets, snip],
+						},
+					})
+					showToast(`Added snippet “${snip.name}” to Settings`)
+					window.setTimeout(() => setToast(null), 2800)
+				},
+			})),
 			...settings.terminal.snippets.map(s => ({
 				id: `cmd:snippet-${s.id}`,
 				title: `Run: ${s.name}`,
@@ -1836,6 +1858,7 @@ export default function App() {
 			clipboardClips,
 			writeRecentCommand,
 			pasteClipboardClip,
+			showToast,
 		],
 	)
 

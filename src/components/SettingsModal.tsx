@@ -1597,7 +1597,8 @@ export default function SettingsModal({
 									<h3>Command snippets</h3>
 									<p className="footer-dim">
 										Appear in the command palette as “Run: …”. Written into the
-										focused pane.
+										focused pane. Use palette “Add snippet: …” for built-in
+										templates (Git, Bun, OpenCode, Docker).
 									</p>
 									{(settings.terminal.snippets ?? []).map((snip, idx) => (
 										<div
