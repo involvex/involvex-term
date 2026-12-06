@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.10.2] - 2026-12-06
+
+### Added
+
+- built-in snippet templates (FEAT-018) (#71)
+- per-project shell profile mapping (FEAT-022)
+
+### Changed
+
+- style: format suggestions.md
+- style: format
+- ci: Windows build:electron job (FEAT-033)
+- docs: refresh ROADMAP verification baseline
+- build(deps-dev): bump electron from 45.5.0 to 45.6.0 (#68)
+- build(deps-dev): bump eslint from 10.15.0 to 10.16.0 (#67)
+- build(deps-dev): bump @vitejs/plugin-react from 6.3.0 to 6.3.1 (#66)
+- build(deps): bump systeminformation from 5.33.26 to 5.33.31 (#65)
+- build(deps-dev): bump globals from 17.14.0 to 17.15.0 (#64)
+- build(deps): bump softprops/action-gh-release from 3.0.4 to 3.0.5 (#63)
+
 ## [0.10.1] - 2026-12-03
 
 ### Added
