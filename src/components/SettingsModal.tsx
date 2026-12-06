@@ -1594,6 +1594,113 @@ export default function SettingsModal({
 								</section>
 
 								<section>
+									<h3>Per-project profiles</h3>
+									<p className="footer-dim">
+										When a new tab opens in a folder (recent dirs, CLI{' '}
+										<code>-d</code>, start directory) without an explicit shell
+										choice, the longest matching path picks the profile. Use
+										repo roots when possible. Not synced via Gist.
+									</p>
+									{(settings.terminal.projectProfiles ?? []).map(
+										(rule, idx) => (
+											<div
+												key={`${rule.path}-${idx}`}
+												className="snippet-row"
+											>
+												<label className="wide">
+													Path{' '}
+													<input
+														type="text"
+														placeholder="/home/you/projects/my-app"
+														value={rule.path}
+														onChange={e => {
+															const projectProfiles = [
+																...settings.terminal.projectProfiles,
+															]
+															projectProfiles[idx] = {
+																...rule,
+																path: e.target.value,
+															}
+															set({
+																terminal: {
+																	...settings.terminal,
+																	projectProfiles,
+																},
+															})
+														}}
+													/>
+												</label>
+												<label>
+													Profile{' '}
+													<select
+														value={rule.profileId}
+														onChange={e => {
+															const projectProfiles = [
+																...settings.terminal.projectProfiles,
+															]
+															projectProfiles[idx] = {
+																...rule,
+																profileId: e.target.value,
+															}
+															set({
+																terminal: {
+																	...settings.terminal,
+																	projectProfiles,
+																},
+															})
+														}}
+													>
+														{settings.terminal.profiles.map(p => (
+															<option
+																key={p.id}
+																value={p.id}
+															>
+																{p.name}
+															</option>
+														))}
+													</select>
+												</label>
+												<button
+													type="button"
+													className="settings-btn"
+													onClick={() => {
+														set({
+															terminal: {
+																...settings.terminal,
+																projectProfiles:
+																	settings.terminal.projectProfiles.filter(
+																		(_, i) => i !== idx,
+																	),
+															},
+														})
+													}}
+												>
+													Remove
+												</button>
+											</div>
+										),
+									)}
+									<button
+										type="button"
+										className="settings-btn"
+										onClick={() => {
+											const def = settings.terminal.defaultProfileId
+											set({
+												terminal: {
+													...settings.terminal,
+													projectProfiles: [
+														...settings.terminal.projectProfiles,
+														{path: '', profileId: def},
+													],
+												},
+											})
+										}}
+									>
+										Add mapping
+									</button>
+								</section>
+
+								<section>
 									<h3>Command snippets</h3>
 									<p className="footer-dim">
 										Appear in the command palette as “Run: …”. Written into the

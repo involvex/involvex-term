@@ -54,6 +54,7 @@ import {
 	type PaneNode,
 	type SplitDir,
 } from './lib/panes'
+import {resolveProjectProfileId} from './lib/projectProfiles'
 import {TAB_PANEL_ID, tabDomId} from './lib/tabNav'
 import {getTermActions} from './lib/termActions'
 import {applyThemeTokens, resolveFontStack} from './lib/themeTokens'
@@ -79,6 +80,25 @@ const CommandPalette = lazy(() => import('./components/CommandPalette'))
 const ProcessManager = lazy(() => import('./components/ProcessManager'))
 const SearchBar = lazy(() => import('./components/SearchBar'))
 const SettingsModal = lazy(() => import('./components/SettingsModal'))
+
+function profileForSpawn(
+	settings: AppSettings,
+	cwd: string | undefined,
+	explicitProfileId?: string,
+): string {
+	if (explicitProfileId) return explicitProfileId
+	const term = settings.terminal
+	const ids = term.profiles.map(p => p.id)
+	if (!cwd?.trim() || !term.projectProfiles?.length) {
+		return term.defaultProfileId
+	}
+	return resolveProjectProfileId({
+		cwd,
+		rules: term.projectProfiles,
+		knownProfileIds: ids,
+		defaultProfileId: term.defaultProfileId,
+	})
+}
 
 const EMPTY_PANE_AGENTS: Record<string, PaneAgentInfo> = {}
 
@@ -172,6 +192,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 				sendEnter: true,
 			},
 		],
+		projectProfiles: [],
 		quickCommands: [],
 	},
 	agent: {
@@ -672,9 +693,13 @@ export default function App() {
 				setSettingsRejectedTotal(s.rejectedTotal ?? s.rejected?.length ?? 0)
 
 				const openFresh = () => {
-					const profileId =
-						merged.startup.profileId || merged.terminal.defaultProfileId
 					const start = merged.terminal.startDir.trim() || undefined
+					const explicitStartup = merged.startup.profileId.trim()
+					const profileId = profileForSpawn(
+						merged,
+						start,
+						explicitStartup || undefined,
+					)
 					const t = newTab(start, profileId)
 					setTabs([t])
 					setActiveId(t.id)
@@ -962,11 +987,10 @@ export default function App() {
 				return
 			}
 			const startDir = settingsRef.current.terminal.startDir.trim()
-			const pid = profileId || settingsRef.current.terminal.defaultProfileId
-			const nt = newTab(
-				cwdToUse ?? (startDir || git?.cwd || cwd || undefined),
-				pid,
-			)
+			const effectiveCwd =
+				cwdToUse ?? (startDir || git?.cwd || cwd || undefined)
+			const pid = profileForSpawn(settingsRef.current, effectiveCwd, profileId)
+			const nt = newTab(effectiveCwd, pid)
 			setTabs(prev => [...prev, nt])
 			setActiveId(nt.id)
 		},
