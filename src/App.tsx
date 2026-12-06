@@ -22,7 +22,6 @@ import {
 } from './lib/agentLabels'
 import {defaultAgentTools, resolveActiveAgent} from './lib/agents'
 import {playCompletionSound} from './lib/completionSound'
-import {resolveProjectProfileId} from './lib/projectProfiles'
 import {speakBackgroundCompletion} from './lib/completionSpeech'
 import {focusPaneInTabs} from './lib/focusPane'
 import {matchHotkey} from './lib/hotkeys'
@@ -55,6 +54,7 @@ import {
 	type PaneNode,
 	type SplitDir,
 } from './lib/panes'
+import {resolveProjectProfileId} from './lib/projectProfiles'
 import {TAB_PANEL_ID, tabDomId} from './lib/tabNav'
 import {getTermActions} from './lib/termActions'
 import {applyThemeTokens, resolveFontStack} from './lib/themeTokens'
@@ -989,11 +989,7 @@ export default function App() {
 			const startDir = settingsRef.current.terminal.startDir.trim()
 			const effectiveCwd =
 				cwdToUse ?? (startDir || git?.cwd || cwd || undefined)
-			const pid = profileForSpawn(
-				settingsRef.current,
-				effectiveCwd,
-				profileId,
-			)
+			const pid = profileForSpawn(settingsRef.current, effectiveCwd, profileId)
 			const nt = newTab(effectiveCwd, pid)
 			setTabs(prev => [...prev, nt])
 			setActiveId(nt.id)

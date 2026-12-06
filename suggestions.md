@@ -40,7 +40,7 @@ keep IDs stable. Grouped release view lives in [`ROADMAP.md`](ROADMAP.md).
 | FEAT-007 | Accessibility | ~~Opt-in spoken readout for background-pane completion~~ (shipped)          | Medium | Low    | `terminal.completionSpeech` + Web Speech API         |
 | FEAT-017 | Configuration | ~~Custom notification sound file for background-pane completion~~ (shipped) | Low    | Low    | `terminal.completionSound` + HTMLAudioElement        |
 | FEAT-019 | Performance   | ~~Cache git remote URLs per repo root with TTL/invalidation~~ (shipped)     | Low    | Low    | `remoteUrlCache` in `gitEngine.ts`                   |
-| FEAT-022 | Configuration | ~~Per-project auto-start profile~~ (shipped)                                  | Medium | Medium | `terminal.projectProfiles` + spawn resolver          |
+| FEAT-022 | Configuration | ~~Per-project auto-start profile~~ (shipped)                                | Medium | Medium | `terminal.projectProfiles` + spawn resolver          |
 | FEAT-028 | Git workflow  | ~~Read-only inline diff preview modal from Changes row~~ (shipped)          | Medium | Medium | `git:diff` + DiffPreviewModal; size/line caps        |
 | FEAT-029 | Git workflow  | ~~Changes row actions: Reveal / Copy path~~ (shipped)                       | Low    | Low    | Row + modal actions via existing shell/clipboard IPC |
 | FEAT-016 | Git workflow  | ~~Recent commits list in Git footer (last 5, read-only)~~ **shipped**       | Low    | Medium | Footer menu + `git:commits` IPC; full graph deferred |

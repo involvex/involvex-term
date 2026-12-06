@@ -1597,9 +1597,9 @@ export default function SettingsModal({
 									<h3>Per-project profiles</h3>
 									<p className="footer-dim">
 										When a new tab opens in a folder (recent dirs, CLI{' '}
-										<code>-d</code>, start directory) without an explicit
-										shell choice, the longest matching path picks the profile.
-										Use repo roots when possible. Not synced via Gist.
+										<code>-d</code>, start directory) without an explicit shell
+										choice, the longest matching path picks the profile. Use
+										repo roots when possible. Not synced via Gist.
 									</p>
 									{(settings.terminal.projectProfiles ?? []).map(
 										(rule, idx) => (
