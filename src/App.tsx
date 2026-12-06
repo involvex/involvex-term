@@ -55,6 +55,12 @@ import {
 	type SplitDir,
 } from './lib/panes'
 import {resolveProjectProfileId} from './lib/projectProfiles'
+import {
+	SNIPPET_TEMPLATES,
+	snippetTemplatePaletteId,
+	snippetTemplatesForPalette,
+	templateToSnippet,
+} from './lib/snippetTemplates'
 import {TAB_PANEL_ID, tabDomId} from './lib/tabNav'
 import {getTermActions} from './lib/termActions'
 import {applyThemeTokens, resolveFontStack} from './lib/themeTokens'
@@ -1555,6 +1561,26 @@ export default function App() {
 		[showToast],
 	)
 
+	const addSnippetFromTemplate = useCallback(
+		(template: (typeof SNIPPET_TEMPLATES)[number]) => {
+			const cur = settingsRef.current
+			const existing = cur.terminal.snippets
+			const ids = new Set(existing.map(s => s.id))
+			const snip = templateToSnippet(template, ids)
+			const next: AppSettings = {
+				...cur,
+				terminal: {
+					...cur.terminal,
+					snippets: [...existing, snip],
+				},
+			}
+			settingsRef.current = next
+			saveSettings(next)
+			showToast(`Added snippet “${snip.name}” to Settings`)
+		},
+		[saveSettings, showToast],
+	)
+
 	// Snapshot tabs (split trees + live per-pane cwds) for session restore.
 	const persistSession = useCallback(async () => {
 		const api = termApi()
@@ -1742,6 +1768,12 @@ export default function App() {
 				title: 'About Involvex-Term',
 				run: () => setShowAbout(true),
 			},
+			...snippetTemplatesForPalette(settings.terminal.snippets).map(t => ({
+				id: snippetTemplatePaletteId(t.id),
+				title: `Add snippet: ${t.name}`,
+				hint: t.command,
+				run: () => addSnippetFromTemplate(t),
+			})),
 			...settings.terminal.snippets.map(s => ({
 				id: `cmd:snippet-${s.id}`,
 				title: `Run: ${s.name}`,
@@ -1860,6 +1892,7 @@ export default function App() {
 			clipboardClips,
 			writeRecentCommand,
 			pasteClipboardClip,
+			addSnippetFromTemplate,
 		],
 	)
 
