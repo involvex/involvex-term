@@ -30,7 +30,7 @@ function cachedRepoRoot(dir: string): string | null | undefined {
 	return undefined
 }
 
-function findRepoRoot(start: string): string | null {
+export function findRepoRoot(start: string): string | null {
 	let dir = start
 	for (let i = 0; i < 12; i++) {
 		try {

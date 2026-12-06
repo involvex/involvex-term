@@ -51,15 +51,46 @@ export const SNIPPET_TEMPLATES: readonly CommandSnippet[] = [
 		sendEnter: false,
 	},
 	{
-		id: 'tpl-ls',
-		name: 'List directory',
+		id: 'tpl-ls-unix',
+		name: 'List directory (bash)',
 		command: 'ls -la',
+		sendEnter: false,
+	},
+	{
+		id: 'tpl-ls-pwsh',
+		name: 'List directory (PowerShell)',
+		command: 'Get-ChildItem',
 		sendEnter: false,
 	},
 ] as const
 
 export function snippetTemplateIds(): string[] {
 	return SNIPPET_TEMPLATES.map(t => t.id)
+}
+
+/** Palette command id — distinct from `cmd:snippet-*` run entries. */
+export function snippetTemplatePaletteId(templateId: string): string {
+	return `cmd:add-snippet-template-${templateId}`
+}
+
+export function snippetTemplateAlreadyPresent(
+	snippets: readonly CommandSnippet[],
+	template: CommandSnippet,
+): boolean {
+	return snippets.some(
+		s =>
+			s.id === template.id ||
+			s.id.startsWith(`${template.id}-copy`) ||
+			(s.command === template.command && s.name === template.name),
+	)
+}
+
+export function snippetTemplatesForPalette(
+	snippets: readonly CommandSnippet[],
+): readonly CommandSnippet[] {
+	return SNIPPET_TEMPLATES.filter(
+		t => !snippetTemplateAlreadyPresent(snippets, t),
+	)
 }
 
 /** Copy template fields; new id when added to settings (avoids palette id clashes). */
