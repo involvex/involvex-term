@@ -22,10 +22,6 @@ import {
 } from './lib/agentLabels'
 import {defaultAgentTools, resolveActiveAgent} from './lib/agents'
 import {playCompletionSound} from './lib/completionSound'
-import {
-	SNIPPET_TEMPLATES,
-	templateToSnippet,
-} from './lib/snippetTemplates'
 import {speakBackgroundCompletion} from './lib/completionSpeech'
 import {focusPaneInTabs} from './lib/focusPane'
 import {matchHotkey} from './lib/hotkeys'
@@ -58,6 +54,7 @@ import {
 	type PaneNode,
 	type SplitDir,
 } from './lib/panes'
+import {SNIPPET_TEMPLATES, templateToSnippet} from './lib/snippetTemplates'
 import {TAB_PANEL_ID, tabDomId} from './lib/tabNav'
 import {getTermActions} from './lib/termActions'
 import {applyThemeTokens, resolveFontStack} from './lib/themeTokens'
