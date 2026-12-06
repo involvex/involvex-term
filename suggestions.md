@@ -59,7 +59,7 @@ keep IDs stable. Grouped release view lives in [`ROADMAP.md`](ROADMAP.md).
 | ID       | Category     | Description                                                                     | Impact | Effort | Gate / note                          |
 | -------- | ------------ | ------------------------------------------------------------------------------- | ------ | ------ | ------------------------------------ |
 | FEAT-032 | Quality      | Raise coverage for `src/lib/panes.ts` and `focusTrap.ts`; pane regression tests | Medium | Low    | Code-ready; baseline 285 tests green |
-| FEAT-033 | CI           | ~~Windows CI job for `bun run build:electron`~~ (shipped)                     | Medium | Low    | `windows-electron-build` CI job      |
+| FEAT-033 | CI           | ~~Windows CI job for `bun run build:electron`~~ (shipped)                       | Medium | Low    | `windows-electron-build` CI job      |
 | FOLLOW-1 | Distribution | Authenticode-sign sparse Explorer MSIX for zero-friction Win11 top-level menu   | Medium | Medium | **Blocked on certificate**           |
 | FOLLOW-2 | Git workflow | Full inline diff viewer polish beyond FEAT-028 (hunks/syntax highlight)         | Low    | High   | Defer until FEAT-028 ships           |
 
