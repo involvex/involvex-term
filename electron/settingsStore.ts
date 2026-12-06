@@ -113,6 +113,12 @@ const SnippetSchema = z.object({
 	sendEnter: z.boolean().default(true),
 })
 
+const ProjectProfileRuleSchema = z.object({
+	/** Repo root or folder path; longest prefix match wins at spawn. */
+	path: z.string().min(1),
+	profileId: z.string().min(1),
+})
+
 const QuickCommandSchema = z.object({
 	id: z.string().min(1),
 	/** Short label shown on the tab-bar button (max 12). */
@@ -175,6 +181,11 @@ const TerminalSchema = z.object({
 	cursorStyle: z.enum(['block', 'underline', 'bar']).default('block'),
 	/** Quick-run commands for the palette. */
 	snippets: z.array(SnippetSchema).default(defaultSnippets()),
+	/**
+	 * Map folder/repo paths to a shell profile when opening a tab without an
+	 * explicit profile (palette/recent dirs/CLI). Machine-local paths — not synced.
+	 */
+	projectProfiles: z.array(ProjectProfileRuleSchema).default([]),
 	/** Compact buttons on the tab bar (left of agent). */
 	quickCommands: z.array(QuickCommandSchema).default([]),
 	/**

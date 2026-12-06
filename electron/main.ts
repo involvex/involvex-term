@@ -13,6 +13,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {resolveProjectProfileId} from '../src/lib/projectProfiles.js'
 import {parseCliArgs, type CliCommand} from './cliArgs.js'
 import {clearCwdPending, sniffCwd} from './cwdTracker.js'
 import {buildEnvHooks} from './envHooks.js'
@@ -21,6 +22,7 @@ import {
 	fetchRemote,
 	fileDiff,
 	getGitDetails,
+	findRepoRoot,
 	getGitStatus,
 	getRemoteUrl,
 	invalidateGitCache,
@@ -496,9 +498,22 @@ function registerIpc() {
 					git,
 					remoteUrl,
 				})
+				const profiles = settings.terminal.profiles as never
+				const profileIds = settings.terminal.profiles.map(p => p.id)
+				let effectiveProfileId = profileId
+				if (!effectiveProfileId && settings.terminal.projectProfiles.length) {
+					const repoRoot = findRepoRoot(start)
+					effectiveProfileId = resolveProjectProfileId({
+						cwd: start,
+						repoRoot,
+						rules: settings.terminal.projectProfiles,
+						knownProfileIds: profileIds,
+						defaultProfileId: settings.terminal.defaultProfileId,
+					})
+				}
 				const entry = spawnPty(id, start, cols, rows, {
-					profileId,
-					profiles: settings.terminal.profiles as never,
+					profileId: effectiveProfileId,
+					profiles,
 					defaultProfileId: settings.terminal.defaultProfileId,
 					extraEnv,
 				})

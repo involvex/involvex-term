@@ -180,6 +180,8 @@ export interface AppSettings {
 		/** Persist clipboard history ring across restarts (off by default). */
 		clipboardPersist: boolean
 		snippets: CommandSnippet[]
+		/** Cwd/repo path → profile when no explicit profile is chosen. */
+		projectProfiles: {path: string; profileId: string}[]
 		quickCommands: QuickCommand[]
 	}
 	agent: {

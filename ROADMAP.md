@@ -14,11 +14,10 @@ added.
 
 ## Now
 
-- [ ] FEAT-022: Per-project auto-start profile
+- [ ] FEAT-018: Built-in snippet templates (next small PR)
 
 ## Later
 
-- [ ] FEAT-018: Built-in snippet templates
 - [ ] FEAT-030: Named session layouts
 - [ ] FEAT-020: Animated quake dropdown (respect reduced-motion)
 - [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
@@ -35,6 +34,7 @@ added.
 
 ## Done
 
+- [x] FEAT-022: Per-project auto-start profile (`terminal.projectProfiles`)
 - [x] FEAT-028: Read-only inline diff preview from Changes row
 - [x] FEAT-029: Changes row actions (Reveal / Copy path)
 - [x] FEAT-016 (scoped): Recent commits list in Git footer menu (last 5
