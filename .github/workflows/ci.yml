@@ -33,3 +33,19 @@ jobs:
 
       - name: Format check
         run: bun run format:check
+
+  windows-electron-build:
+    name: Windows build:electron
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck + bundle (no node-pty rebuild)
+        run: bun run build:electron

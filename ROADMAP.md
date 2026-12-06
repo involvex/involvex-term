@@ -22,7 +22,6 @@ added.
 - [ ] FEAT-020: Animated quake dropdown (respect reduced-motion)
 - [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
 - [ ] FEAT-032: Raise coverage for panes + focusTrap
-- [ ] FEAT-033: Windows CI job for `bun run build:electron`
 - [ ] Share plugin trust gate: free announcement draft in SHARE.md
 - [ ] Share completion speech: free announcement draft in SHARE.md
 - [ ] Share completion sound: free announcement draft in SHARE.md
