@@ -7,27 +7,27 @@ Track progress by moving items into `CHANGELOG.md` when shipped. Stable backlog
 IDs (FEAT-###) live in [`suggestions.md`](suggestions.md); this roadmap groups
 them into realistic release phases.
 
-**Verification baseline (2026-12-06, `main` @ f9b3fdc):** `bunx tsc --noEmit`,
-`bun run lint`, `bun run format:check`, and `bun test` (319 pass / 5 skip /
+**Verification baseline (2026-12-06, `main` @ 9e29808):** `bunx tsc --noEmit`,
+`bun run lint`, `bun run format:check`, and `bun test` (324 pass / 5 skip /
 0 fail) all green after Dependabot merges (electron 45.6, eslint 10.16).
 Items below were checked against current code seams before being added.
 
 ## Now
 
-- [ ] FEAT-022: Per-project auto-start profile
+- [ ] FEAT-018: Built-in snippet templates (next small PR)
 
 ## Later
 
-1. [ ] FEAT-018: Built-in snippet templates (static data + palette “add”)
-2. [ ] FEAT-032: Raise coverage for `panes.ts` (focusTrap done in FEAT-027)
-3. [ ] FEAT-033: Windows CI job for `bun run build:electron`
-4. [ ] FEAT-030: Named session layouts
-5. [ ] FEAT-020: Animated quake dropdown (respect reduced-motion)
-6. [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
+1. [ ] FEAT-032: Raise coverage for `panes.ts` (focusTrap done in FEAT-027)
+2. [ ] FEAT-030: Named session layouts
+3. [ ] FEAT-020: Animated quake dropdown (respect reduced-motion)
+4. [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
 
 ## Done
 
 - [x] Dependency bumps: electron 45.6, eslint 10.16 (Dependabot, 2026-12-06)
+- [x] FEAT-033: Windows CI job for `bun run build:electron`
+- [x] FEAT-022: Per-project auto-start profile (`terminal.projectProfiles`)
 - [x] FEAT-028: Read-only inline diff preview from Changes row
 - [x] FEAT-029: Changes row actions (Reveal / Copy path)
 - [x] FEAT-016 (scoped): Recent commits list in Git footer menu (last 5
