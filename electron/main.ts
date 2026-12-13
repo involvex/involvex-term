@@ -73,6 +73,12 @@ import {
 } from './quake.js'
 import {safeSend} from './safeSend.js'
 import {
+	deleteLayout,
+	getLayout,
+	listLayouts,
+	saveLayout,
+} from './sessionLayouts.js'
+import {
 	currentFileRejectedReport,
 	loadSession,
 	loadSettings,
@@ -674,6 +680,25 @@ function registerIpc() {
 	ipcMain.handle('session:save', onSessionSave)
 	// Fire-and-forget variant for unload/shutdown flushes.
 	ipcMain.on('session:save', onSessionSave as never)
+
+	ipcMain.handle('layouts:list', () => listLayouts())
+	ipcMain.handle('layouts:get', (_e, {name}: {name: string}) =>
+		getLayout(typeof name === 'string' ? name : ''),
+	)
+	ipcMain.handle(
+		'layouts:save',
+		(
+			_e,
+			payload: {name?: string; tabs?: Array<{title: string; root: unknown}>},
+		) =>
+			saveLayout(
+				typeof payload?.name === 'string' ? payload.name : '',
+				Array.isArray(payload?.tabs) ? payload.tabs : [],
+			),
+	)
+	ipcMain.handle('layouts:delete', (_e, {name}: {name: string}) =>
+		deleteLayout(typeof name === 'string' ? name : ''),
+	)
 
 	ipcMain.handle('sys:get', async () => getSysStats())
 

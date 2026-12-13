@@ -242,6 +242,19 @@ export interface SessionState {
 	tabs: SessionTab[]
 }
 
+/** Named layout meta for palette / Settings (no tab trees). */
+export interface NamedLayoutMeta {
+	name: string
+	savedAt: number
+	tabCount: number
+}
+
+export interface NamedLayout {
+	name: string
+	savedAt: number
+	tabs: SessionTab[]
+}
+
 export interface SyncStatus {
 	linked: boolean
 	login?: string
@@ -395,6 +408,14 @@ export interface TermApiShape {
 	sessionSave: (state: SessionState) => Promise<unknown>
 	/** Fire-and-forget (safe to call during page unload). */
 	sessionSaveSync: (state: SessionState) => void
+	/** Named session layouts (machine-local `layouts.json`). */
+	layoutsList: () => Promise<NamedLayoutMeta[]>
+	layoutsGet: (name: string) => Promise<NamedLayout | null>
+	layoutsSave: (
+		name: string,
+		tabs: SessionTab[],
+	) => Promise<{ok: boolean; name?: string; error?: string}>
+	layoutsDelete: (name: string) => Promise<{ok: boolean; error?: string}>
 	clipboardWrite: (text: string) => Promise<void>
 	clipboardRead: () => Promise<string>
 	clipboardHasImage: () => Promise<boolean>

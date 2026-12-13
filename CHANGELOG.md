@@ -55,6 +55,8 @@
 
 ### Added
 
+- Named session layouts: save/restore/delete tab+pane snapshots from the
+  command palette (`layouts.json`, FEAT-030)
 - Pane tree regression tests for session repair, split/close, neighbor/swap,
   layout, and insert (FEAT-032)
 
