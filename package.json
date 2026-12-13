@@ -70,7 +70,7 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@involvex/prettier-config": "^0.0.6",
+		"@involvex/prettier-config": "^0.0.7",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
 		"@vitejs/plugin-react": "^6",
