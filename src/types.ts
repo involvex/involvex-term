@@ -436,6 +436,8 @@ export interface TermApiShape {
 	opencodeAvailable: () => Promise<boolean>
 	opencodeStatus: (cwd?: string, limit?: number) => Promise<OpencodeStatus>
 	agentWhich: (binary: string) => Promise<boolean>
+	/** Sync OS reduce-motion preference to main (quake dropdown animation). */
+	accessibilitySetReduceMotion: (reduce: boolean) => Promise<void>
 	dialogSaveText: (opts: {
 		content: string
 		defaultPath?: string

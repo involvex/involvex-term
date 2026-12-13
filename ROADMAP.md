@@ -18,11 +18,12 @@ _(empty — pick from Later)_
 
 ## Later
 
-1. [ ] FEAT-020: Animated quake dropdown (respect reduced-motion)
-2. [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
+1. [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
 
 ## Done
 
+- [x] FEAT-020: Animated quake dropdown (180ms bounds lerp; instant when
+      `prefers-reduced-motion`)
 - [x] FEAT-030: Named session layouts (palette save/restore/delete;
       `~/.involvex-term/layouts.json`; cwd + profileId per pane)
 - [x] FEAT-032: Raise coverage for `panes.ts` (split/close/neighbor/swap/layout

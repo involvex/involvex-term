@@ -681,6 +681,19 @@ export default function App() {
 		return off
 	}, [showUpdateToast])
 
+	// Tell main when the OS/browser wants reduced motion (quake bounds anim).
+	useEffect(() => {
+		const api = termApi()
+		if (!api?.accessibilitySetReduceMotion) return
+		const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+		const apply = () => {
+			void api.accessibilitySetReduceMotion(mq.matches)
+		}
+		apply()
+		mq.addEventListener('change', apply)
+		return () => mq.removeEventListener('change', apply)
+	}, [])
+
 	// Load settings (+ restore previous session on fresh launch)
 	useEffect(() => {
 		const api = termApi()
