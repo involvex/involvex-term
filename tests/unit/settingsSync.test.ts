@@ -1,11 +1,26 @@
-import {afterEach, describe, expect, it} from 'bun:test'
+import {afterEach, beforeEach, describe, expect, it} from 'bun:test'
+import fs from 'node:fs'
+import {tmpdir} from 'node:os'
+import path from 'node:path'
+import {defaultSettings, setSettingsHome} from '../../electron/settingsStore.ts'
 import {
+	extractPortable,
 	GithubApiError,
 	githubErrorMessage,
 	hasExplicitClientId,
+	mergePortable,
 	validateToken,
 	type SyncState,
 } from '../../electron/settingsSync.ts'
+import {
+	exportShellMemoryPortable,
+	importShellMemoryPortable,
+	listClipboardRing,
+	recordClipboard,
+	recordRecentCommand,
+	recordRecentDir,
+	resetShellMemoryForTests,
+} from '../../electron/shellMemory.ts'
 
 const realFetch = globalThis.fetch
 const realClientIdEnv = process.env.INVOLVEX_GITHUB_CLIENT_ID
@@ -75,6 +90,81 @@ describe('validateToken', () => {
 		}) as never
 		const result = await validateToken('some-token')
 		expect(result.state).toBe('unknown')
+	})
+})
+
+describe('portable shell memory (FEAT-031)', () => {
+	const scratchDirs: string[] = []
+
+	beforeEach(() => {
+		const home = fs.mkdtempSync(path.join(tmpdir(), 'ivx-sync-portable-'))
+		scratchDirs.push(home)
+		setSettingsHome(home)
+		resetShellMemoryForTests()
+	})
+
+	afterEach(() => {
+		setSettingsHome(null)
+		resetShellMemoryForTests()
+		while (scratchDirs.length) {
+			fs.rmSync(scratchDirs.pop()!, {recursive: true, force: true})
+		}
+	})
+
+	it('omits shellMemory from gist payload when opt-in is off', () => {
+		const home = scratchDirs[scratchDirs.length - 1]!
+		const dir = path.join(home, 'demo')
+		fs.mkdirSync(dir, {recursive: true})
+		recordRecentDir(dir)
+		recordRecentCommand('bun test')
+		const settings = defaultSettings()
+		const portable = extractPortable(settings)
+		expect(portable.sync?.includeShellMemory).toBe(false)
+		expect(portable.shellMemory).toBeUndefined()
+		expect('clipboardRing' in (portable as object)).toBe(false)
+	})
+
+	it('includes dirs/commands only when opt-in is on', () => {
+		const home = scratchDirs[scratchDirs.length - 1]!
+		const dir = path.join(home, 'demo')
+		fs.mkdirSync(dir, {recursive: true})
+		recordRecentDir(dir)
+		recordRecentCommand('bun test')
+		const settings = {
+			...defaultSettings(),
+			sync: {includeShellMemory: true},
+		}
+		const portable = extractPortable(settings)
+		expect(portable.sync?.includeShellMemory).toBe(true)
+		expect(portable.shellMemory?.recentDirs).toContain(dir)
+		expect(portable.shellMemory?.recentCommands).toContain('bun test')
+		expect(
+			portable.shellMemory && 'clipboardRing' in portable.shellMemory,
+		).toBe(false)
+	})
+
+	it('mergePortable carries the sync opt-in flag', () => {
+		const local = defaultSettings()
+		const portable = extractPortable(
+			{...local, sync: {includeShellMemory: true}},
+			123,
+		)
+		const merged = mergePortable(local, portable)
+		expect(merged.sync.includeShellMemory).toBe(true)
+	})
+
+	it('importShellMemoryPortable ignores clipboard fields on gist payload', () => {
+		const home = scratchDirs[scratchDirs.length - 1]!
+		const dir = path.join(home, 'imported')
+		fs.mkdirSync(dir, {recursive: true})
+		recordClipboard('local-only')
+		importShellMemoryPortable({
+			recentDirs: [dir],
+			recentCommands: ['ls'],
+			...{clipboardRing: ['secret']},
+		} as ReturnType<typeof exportShellMemoryPortable>)
+		expect(exportShellMemoryPortable().recentDirs).toEqual([dir])
+		expect(listClipboardRing()).toEqual(['local-only'])
 	})
 })
 

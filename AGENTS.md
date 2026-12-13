@@ -110,7 +110,7 @@ bun run format:check
 
 ## Current work
 
-See `ROADMAP.md` (**Now** empty; **Later**: FEAT-031 Gist recent-dirs sync).
+See `ROADMAP.md` (**Now** / **Later** empty until the next FEAT ships).
 Microsoft Store listing live:
 https://apps.microsoft.com/detail/9NBNBH9CJ507 (`9NBNBH9CJ507`). Dual-channel
 NSIS + Store APPX; Store updates via `bun run build:store` / `publish:store`.
@@ -131,3 +131,5 @@ See `docs/STORE.md`.
 - Protocol: `ms-windows-store://pdp/?productid=9NBNBH9CJ507`
 - Local identity file: `store-identity.env` (gitignored); template
   `store-identity.example.env`
+- Gist sync: `sync.includeShellMemory` opt-in adds recent dirs/commands to the
+  portable gist payload; clipboard ring stays in `shell-memory.json` only

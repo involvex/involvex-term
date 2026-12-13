@@ -233,6 +233,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 		heightPercent: 50,
 		hideOnFocusLoss: true,
 	},
+	sync: {includeShellMemory: false},
 }
 
 let tabSeq = 0

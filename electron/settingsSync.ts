@@ -9,6 +9,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {z} from 'zod'
 import {type AppSettings, settingsDir, SettingsSchema} from './settingsStore.js'
+import {
+	exportShellMemoryPortable,
+	importShellMemoryPortable,
+} from './shellMemory.js'
 
 /** Lazily derived so a relocated settings dir is honoured. */
 const syncFile = (): string => path.join(settingsDir(), 'sync.json')
@@ -117,6 +121,17 @@ const PortableSchema = z.object({
 		heightPercent: z.number(),
 		hideOnFocusLoss: z.boolean(),
 	}),
+	sync: z
+		.object({
+			includeShellMemory: z.boolean(),
+		})
+		.optional(),
+	shellMemory: z
+		.object({
+			recentDirs: z.array(z.string()),
+			recentCommands: z.array(z.string()),
+		})
+		.optional(),
 })
 
 export type PortableSettings = z.infer<typeof PortableSchema>
@@ -333,9 +348,12 @@ export function extractPortable(
 	settings: AppSettings,
 	updatedAt = Date.now(),
 ): PortableSettings {
+	const includeShellMemory = settings.sync?.includeShellMemory === true
 	return PortableSchema.parse({
 		version: 1,
 		updatedAt,
+		sync: {includeShellMemory},
+		...(includeShellMemory ? {shellMemory: exportShellMemoryPortable()} : {}),
 		theme: settings.theme,
 		footer: settings.footer,
 		hotkeys: settings.hotkeys,
@@ -394,6 +412,12 @@ export function mergePortable(
 
 	return SettingsSchema.parse({
 		...local,
+		sync: {
+			includeShellMemory:
+				portable.sync?.includeShellMemory ??
+				local.sync?.includeShellMemory ??
+				false,
+		},
 		theme: portable.theme,
 		footer: portable.footer,
 		hotkeys: portable.hotkeys,
@@ -850,6 +874,9 @@ export async function pullPortable(local: AppSettings): Promise<PullResult> {
 			}
 		}
 		const merged = mergePortable(local, remote)
+		if (merged.sync.includeShellMemory && remote.shellMemory) {
+			importShellMemoryPortable(remote.shellMemory)
+		}
 		const now = Date.now()
 		saveSyncState({
 			...loadSyncState(),

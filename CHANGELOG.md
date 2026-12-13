@@ -55,6 +55,8 @@
 
 ### Added
 
+- Opt-in Gist sync for recent directories and commands (`sync.includeShellMemory`;
+  clipboard history stays local, FEAT-031)
 - Animated quake dropdown open/close (180ms bounds lerp; skips when
   `prefers-reduced-motion`, FEAT-020)
 - Named session layouts: save/restore/delete tab+pane snapshots from the

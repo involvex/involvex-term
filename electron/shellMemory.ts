@@ -218,6 +218,36 @@ export function resetClipboardCycle(): void {
 	clipCycle = -1
 }
 
+/** Portable gist payload — no clipboard ring. */
+export type ShellMemoryPortable = Pick<
+	ShellMemoryState,
+	'recentDirs' | 'recentCommands'
+>
+
+export function exportShellMemoryPortable(): ShellMemoryPortable {
+	ensureLoaded()
+	return {
+		recentDirs: listRecentDirs(),
+		recentCommands: listRecentCommands(),
+	}
+}
+
+/** Apply dirs/commands from a gist pull; never touches the clipboard ring. */
+export function importShellMemoryPortable(data: ShellMemoryPortable): void {
+	ensureLoaded()
+	if (Array.isArray(data.recentDirs)) {
+		dirs = data.recentDirs
+			.filter((p): p is string => typeof p === 'string' && p.trim() !== '')
+			.slice(0, RECENT_DIRS_CAP)
+	}
+	if (Array.isArray(data.recentCommands)) {
+		commands = data.recentCommands
+			.filter((c): c is string => typeof c === 'string' && c.trim() !== '')
+			.slice(0, RECENT_COMMANDS_CAP)
+	}
+	persist()
+}
+
 /** Test seam: wipe in-memory state without touching disk. */
 export function resetShellMemoryForTests(): void {
 	dirs = []
