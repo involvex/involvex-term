@@ -47,12 +47,12 @@ keep IDs stable. Grouped release view lives in [`ROADMAP.md`](ROADMAP.md).
 
 ## Low Priority (v0.14 / later)
 
-| ID       | Category      | Description                                                                         | Impact | Effort | Why now / seam                                                  |
-| -------- | ------------- | ----------------------------------------------------------------------------------- | ------ | ------ | --------------------------------------------------------------- |
-| FEAT-018 | Productivity  | ~~Bundled snippet templates~~ (shipped)                                             | Low    | Low    | Palette “Add snippet: …” + `snippetTemplates.ts`                |
-| FEAT-020 | UX            | ~~Animated quake dropdown open/close~~ **shipped**                                  | Low    | Medium | `quakeAnim.ts` + `prefers-reduced-motion` IPC                   |
-| FEAT-030 | Productivity  | ~~Named session layouts (save/restore tabs+panes+splits by name)~~ **shipped**      | Medium | Medium | `layouts.json` + palette Save/Restore/Delete                    |
-| FEAT-031 | Configuration | Opt-in sync of recent dirs/commands in Gist portable subset (clipboard stays local) | Low    | Medium | `settingsSync.ts` portable subset + `shellMemory.ts` separation |
+| ID       | Category      | Description                                                                    | Impact | Effort | Why now / seam                                            |
+| -------- | ------------- | ------------------------------------------------------------------------------ | ------ | ------ | --------------------------------------------------------- |
+| FEAT-018 | Productivity  | ~~Bundled snippet templates~~ (shipped)                                        | Low    | Low    | Palette “Add snippet: …” + `snippetTemplates.ts`          |
+| FEAT-020 | UX            | ~~Animated quake dropdown open/close~~ **shipped**                             | Low    | Medium | `quakeAnim.ts` + `prefers-reduced-motion` IPC             |
+| FEAT-030 | Productivity  | ~~Named session layouts (save/restore tabs+panes+splits by name)~~ **shipped** | Medium | Medium | `layouts.json` + palette Save/Restore/Delete              |
+| FEAT-031 | Configuration | ~~Opt-in sync of recent dirs/commands in Gist portable subset~~ **shipped**    | Low    | Medium | `sync.includeShellMemory` + portable `shellMemory` subset |
 
 ## Hardening / follow-ups
 

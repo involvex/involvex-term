@@ -18,10 +18,12 @@ _(empty — pick from Later)_
 
 ## Later
 
-1. [ ] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
+_(empty)_
 
 ## Done
 
+- [x] FEAT-031: Opt-in sync of recent dirs/commands in Gist portable subset
+      (`sync.includeShellMemory`; clipboard ring stays local)
 - [x] FEAT-020: Animated quake dropdown (180ms bounds lerp; instant when
       `prefers-reduced-motion`)
 - [x] FEAT-030: Named session layouts (palette save/restore/delete;

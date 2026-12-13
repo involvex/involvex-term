@@ -151,8 +151,14 @@ function formatSyncTime(ms?: number): string {
 }
 
 function SyncSection({
+	settings,
+	onSyncPrefChange,
 	onSettingsPulled,
 }: {
+	settings: AppSettings
+	onSyncPrefChange: (
+		patch: Pick<AppSettings['sync'], 'includeShellMemory'>,
+	) => void
 	onSettingsPulled: (s: AppSettings) => void
 }) {
 	const api = termApi()
@@ -219,7 +225,8 @@ function SyncSection({
 			<h3>Settings sync (GitHub Gist)</h3>
 			<p className="footer-dim">
 				Syncs theme, hotkeys, snippets, and other portable prefs via a private
-				gist. Window size, start directory, and custom shell paths stay local.
+				gist. Window size, start directory, custom shell paths, and clipboard
+				history stay local unless you opt in below.
 			</p>
 			{status && (
 				<p className="footer-dim">
@@ -285,6 +292,18 @@ function SyncSection({
 				</p>
 			)}
 			{message && <p className="footer-dim">{message}</p>}
+			<label>
+				<input
+					type="checkbox"
+					checked={settings.sync?.includeShellMemory === true}
+					disabled={busy}
+					onChange={e =>
+						onSyncPrefChange({includeShellMemory: e.target.checked})
+					}
+				/>{' '}
+				Include recent directories and commands in gist sync (clipboard history
+				never leaves this machine)
+			</label>
 			<div className="settings-btn-row">
 				{!status?.linked ? (
 					<button
@@ -2359,7 +2378,17 @@ export default function SettingsModal({
 						)}
 						{tab === 'sync' && (
 							<>
-								<SyncSection onSettingsPulled={onChange} />
+								<SyncSection
+									settings={settings}
+									onSyncPrefChange={patch =>
+										set({
+											sync: {
+												includeShellMemory: patch.includeShellMemory === true,
+											},
+										})
+									}
+									onSettingsPulled={onChange}
+								/>
 								<section>
 									<h3>Backup & updates</h3>
 									<label>

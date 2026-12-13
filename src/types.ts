@@ -223,6 +223,11 @@ export interface AppSettings {
 		heightPercent: number
 		hideOnFocusLoss: boolean
 	}
+	/** Gist portable sync preferences. */
+	sync: {
+		/** Sync recent dirs/commands in the gist (clipboard ring stays local). */
+		includeShellMemory: boolean
+	}
 }
 
 export interface SessionTab {

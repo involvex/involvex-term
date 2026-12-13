@@ -278,6 +278,14 @@ const QuakeSchema = z.object({
 	hideOnFocusLoss: z.boolean().default(true),
 })
 
+const SyncSchema = z.object({
+	/**
+	 * When true, recent dirs/commands travel in the Gist portable payload.
+	 * Clipboard history never syncs.
+	 */
+	includeShellMemory: z.boolean().default(false),
+})
+
 export const SettingsSchema = z.object({
 	theme: ThemeSchema.prefault({}),
 	footer: FooterSchema.prefault({}),
@@ -292,6 +300,7 @@ export const SettingsSchema = z.object({
 	window: WindowSchema.prefault({}),
 	tray: TraySchema.prefault({}),
 	quake: QuakeSchema.prefault({}),
+	sync: SyncSchema.prefault({}),
 })
 
 export type AppSettings = z.infer<typeof SettingsSchema>
