@@ -55,6 +55,8 @@
 
 ### Added
 
+- Animated quake dropdown open/close (180ms bounds lerp; skips when
+  `prefers-reduced-motion`, FEAT-020)
 - Named session layouts: save/restore/delete tab+pane snapshots from the
   command palette (`layouts.json`, FEAT-030)
 - Pane tree regression tests for session repair, split/close, neighbor/swap,

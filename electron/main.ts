@@ -66,8 +66,10 @@ import {
 import {
 	handleQuakeBlur,
 	isQuakeActive,
+	isQuakeAnimating,
 	registerQuake,
 	registerToggleApp,
+	setPrefersReducedMotion,
 	unregisterQuake,
 	unregisterToggleApp,
 } from './quake.js'
@@ -166,7 +168,7 @@ function persistWindowBounds(): void {
 	if (!win || win.isDestroyed()) return
 	// Quake dropdown geometry is transient — never persist it as the
 	// normal window bounds.
-	if (isQuakeActive()) return
+	if (isQuakeActive() || isQuakeAnimating()) return
 	try {
 		const maximized = win.isMaximized()
 		const b = win.getBounds()
@@ -824,6 +826,13 @@ function registerIpc() {
 		cliReady = true
 		return pendingCli.splice(0)
 	})
+	ipcMain.handle(
+		'accessibility:setReduceMotion',
+		(_e, {reduce}: {reduce?: boolean}) => {
+			setPrefersReducedMotion(reduce === true)
+		},
+	)
+
 	ipcMain.handle('app:info', () => ({
 		name: app.getName(),
 		version: app.getVersion(),

@@ -2648,6 +2648,12 @@ export default function SettingsModal({
 										/>{' '}
 										Hide when focus is lost
 									</label>
+									<p className="footer-dim">
+										Open and close animate the window (≈180ms). When Windows
+										“Show animations” is off or the app sees{' '}
+										<code>prefers-reduced-motion</code>, the transition is
+										instant.
+									</p>
 								</section>
 							</>
 						)}

@@ -132,6 +132,8 @@ export interface TermApi {
 		truncated: boolean
 	}>
 	agentWhich: (binary: string) => Promise<boolean>
+	/** Mirror `prefers-reduced-motion` so main-process quake anim can skip. */
+	accessibilitySetReduceMotion: (reduce: boolean) => Promise<void>
 	dialogSaveText: (opts: {
 		content: string
 		defaultPath?: string
@@ -349,6 +351,8 @@ const api: TermApi = {
 	opencodeStatus: (cwd, limit) =>
 		ipcRenderer.invoke('opencode:status', {cwd, limit}),
 	agentWhich: binary => ipcRenderer.invoke('agent:which', {binary}),
+	accessibilitySetReduceMotion: reduce =>
+		ipcRenderer.invoke('accessibility:setReduceMotion', {reduce}),
 	dialogSaveText: opts => ipcRenderer.invoke('dialog:saveText', opts),
 	dialogConfirm: opts => ipcRenderer.invoke('dialog:confirm', opts),
 	dialogPickAudio: () => ipcRenderer.invoke('dialog:pickAudio'),
