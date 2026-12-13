@@ -1,10 +1,24 @@
 import {describe, expect, it} from 'bun:test'
 import {
+	collectLeaves,
 	countLeaves,
+	findLeaf,
+	findNeighborPane,
 	findSplitRatio,
+	firstLeaf,
+	insertPaneIntoTree,
+	keepOnlyPane,
+	layoutPanes,
+	mapLeafCwd,
+	normalizePaneTree,
 	normalizeSessionRoot,
 	removeLeaf,
+	splitBoundaries,
+	splitLeaf,
+	splitLeafToward,
+	swapPanes,
 	updateSplitRatio,
+	type PaneLeaf,
 	type PaneNode,
 	type PaneSplit,
 } from '../../src/lib/panes.ts'
@@ -78,6 +92,15 @@ function asSplit(node: PaneNode): PaneSplit {
 	return node as PaneSplit
 }
 
+function asLeaf(node: PaneNode): PaneLeaf {
+	expect(node.kind).toBe('leaf')
+	return node as PaneLeaf
+}
+
+function newLeaf(paneId: string, cwd?: string, profileId?: string): PaneLeaf {
+	return {kind: 'leaf', paneId, cwd, profileId}
+}
+
 describe('Pane tree model', () => {
 	it('normalizes simple leaf session root', () => {
 		const root = normalizeSessionRoot({
@@ -122,6 +145,358 @@ describe('Pane tree model', () => {
 		if (updated?.kind === 'leaf') {
 			expect(updated.paneId).toBe('p2')
 		}
+	})
+
+	describe('normalizeSessionRoot', () => {
+		it('rejects non-objects, unknown kinds, and splits missing a child', () => {
+			expect(normalizeSessionRoot(null)).toBeNull()
+			expect(normalizeSessionRoot('leaf')).toBeNull()
+			expect(normalizeSessionRoot({kind: 'branch'})).toBeNull()
+			expect(
+				normalizeSessionRoot({
+					kind: 'split',
+					id: 's1',
+					dir: 'vertical',
+					ratio: 0.5,
+					first: {kind: 'leaf', paneId: 'p1'},
+					// second missing
+				}),
+			).toBeNull()
+			expect(
+				normalizeSessionRoot({
+					kind: 'split',
+					id: 's1',
+					dir: 'vertical',
+					ratio: 0.5,
+					first: {kind: 'leaf', paneId: 'p1'},
+					second: {kind: 'unknown'},
+				}),
+			).toBeNull()
+		})
+
+		it('regenerates duplicate pane and split ids', () => {
+			const root = asSplit(
+				normalizeSessionRoot({
+					kind: 'split',
+					id: 'dup',
+					dir: 'vertical',
+					ratio: 0.5,
+					first: {kind: 'leaf', paneId: 'same'},
+					second: {
+						kind: 'split',
+						id: 'dup',
+						dir: 'horizontal',
+						ratio: 0.4,
+						first: {kind: 'leaf', paneId: 'same'},
+						second: {kind: 'leaf', paneId: 'p3'},
+					},
+				})!,
+			)
+
+			const ids = new Set<string>()
+			const walk = (n: PaneNode): void => {
+				if (n.kind === 'leaf') {
+					expect(n.paneId).toMatch(/^pane-|same|p3/)
+					expect(ids.has(n.paneId)).toBe(false)
+					ids.add(n.paneId)
+					return
+				}
+				expect(n.id).toMatch(/^(split-|dup)/)
+				expect(ids.has(n.id)).toBe(false)
+				ids.add(n.id)
+				walk(n.first)
+				walk(n.second)
+			}
+			walk(root)
+			expect(ids.size).toBe(5) // 2 splits + 3 leaves
+			expect(asSplit(root.second).id).not.toBe(root.id)
+			expect(asLeaf(root.first).paneId).not.toBe(
+				asLeaf(asSplit(root.second).first).paneId,
+			)
+		})
+
+		it('applies fallbackCwd and keeps profileId', () => {
+			const root = asLeaf(
+				normalizeSessionRoot(
+					{kind: 'leaf', paneId: 'p1', cwd: '  ', profileId: 'pwsh'},
+					'D:\\fallback',
+				)!,
+			)
+			expect(root.cwd).toBe('D:\\fallback')
+			expect(root.profileId).toBe('pwsh')
+		})
+
+		it('repairs bad dir and out-of-range ratio', () => {
+			const root = asSplit(
+				normalizeSessionRoot({
+					kind: 'split',
+					id: 's1',
+					dir: 'diagonal',
+					ratio: 1.5,
+					first: {kind: 'leaf', paneId: 'p1'},
+					second: {kind: 'leaf', paneId: 'p2'},
+				})!,
+			)
+			expect(root.dir).toBe('horizontal')
+			expect(root.ratio).toBe(0.5)
+		})
+
+		it('fills a missing split id', () => {
+			const root = asSplit(
+				normalizeSessionRoot({
+					kind: 'split',
+					dir: 'vertical',
+					ratio: 0.5,
+					first: {kind: 'leaf', paneId: 'p1'},
+					second: {kind: 'leaf', paneId: 'p2'},
+				})!,
+			)
+			expect(root.id).toMatch(/^split-/)
+		})
+	})
+
+	describe('normalizePaneTree', () => {
+		it('fills a missing split id and repairs dir/ratio', () => {
+			const root = asSplit(
+				normalizePaneTree({
+					kind: 'split',
+					id: '',
+					dir: 'sideways' as 'horizontal',
+					ratio: 0,
+					first: {kind: 'leaf', paneId: 'p1'},
+					second: {kind: 'leaf', paneId: 'p2'},
+				}),
+			)
+			expect(root.id).toMatch(/^split-/)
+			expect(root.dir).toBe('horizontal')
+			expect(root.ratio).toBe(0.5)
+		})
+
+		it('returns a leaf unchanged', () => {
+			const leaf: PaneLeaf = {kind: 'leaf', paneId: 'p1', cwd: 'C:\\x'}
+			expect(normalizePaneTree(leaf)).toBe(leaf)
+		})
+	})
+
+	describe('collectLeaves / firstLeaf / findLeaf', () => {
+		it('matches tree order', () => {
+			const root = nested()
+			expect(collectLeaves(root).map(l => l.paneId)).toEqual(['p1', 'p2', 'p3'])
+			expect(firstLeaf(root).paneId).toBe('p1')
+			expect(findLeaf(root, 'p2')?.paneId).toBe('p2')
+			expect(findLeaf(root, 'missing')).toBeNull()
+		})
+	})
+
+	describe('mapLeafCwd', () => {
+		it('stamps only known cwds', () => {
+			const root = nested()
+			const next = mapLeafCwd(
+				root,
+				new Map([
+					['p1', 'D:\\a'],
+					['p3', null],
+					['p2', 'D:\\b'],
+				]),
+			)
+			expect(findLeaf(next, 'p1')?.cwd).toBe('D:\\a')
+			expect(findLeaf(next, 'p2')?.cwd).toBe('D:\\b')
+			expect(findLeaf(next, 'p3')?.cwd).toBeUndefined()
+		})
+	})
+
+	describe('splitLeaf / splitLeafToward', () => {
+		it('wraps only the target leaf at ratio 0.5', () => {
+			const tree = nested()
+			const next = asSplit(
+				splitLeaf(tree, 'p2', newLeaf('p4'), 'vertical', 'after'),
+			)
+			const s2 = asSplit(next.second)
+			const wrap = asSplit(s2.first)
+			expect(wrap.dir).toBe('vertical')
+			expect(wrap.ratio).toBe(0.5)
+			expect(asLeaf(wrap.first).paneId).toBe('p2')
+			expect(asLeaf(wrap.second).paneId).toBe('p4')
+			expect(asLeaf(s2.second).paneId).toBe('p3')
+			expect(asLeaf(next.first).paneId).toBe('p1')
+			expect(countLeaves(next)).toBe(4)
+		})
+
+		it('places the new leaf before when asked', () => {
+			const tree = nested()
+			const next = asSplit(
+				splitLeaf(tree, 'p1', newLeaf('p4'), 'horizontal', 'before'),
+			)
+			const wrap = asSplit(next.first)
+			expect(asLeaf(wrap.first).paneId).toBe('p4')
+			expect(asLeaf(wrap.second).paneId).toBe('p1')
+		})
+
+		it('maps compass directions like Windows Terminal', () => {
+			const cases = [
+				{toward: 'right' as const, dir: 'vertical', newFirst: false},
+				{toward: 'left' as const, dir: 'vertical', newFirst: true},
+				{toward: 'down' as const, dir: 'horizontal', newFirst: false},
+				{toward: 'up' as const, dir: 'horizontal', newFirst: true},
+			]
+			for (const {toward, dir, newFirst} of cases) {
+				const wrap = asSplit(
+					splitLeafToward(nested(), 'p1', newLeaf('n'), toward),
+				)
+				const split = asSplit(wrap.first)
+				expect(split.dir).toBe(dir)
+				expect(asLeaf(newFirst ? split.first : split.second).paneId).toBe('n')
+				expect(asLeaf(newFirst ? split.second : split.first).paneId).toBe('p1')
+			}
+		})
+
+		it('leaves structure alone when paneId is missing', () => {
+			const tree = nested()
+			const next = splitLeaf(tree, 'missing', newLeaf('n'), 'vertical')
+			// splitLeaf always spreads ancestors, so identity is not preserved —
+			// only the leaf set / layout must stay the same.
+			expect(collectLeaves(next).map(l => l.paneId)).toEqual(['p1', 'p2', 'p3'])
+			expect(countLeaves(next)).toBe(3)
+			expect(findLeaf(next, 'n')).toBeNull()
+		})
+	})
+
+	describe('removeLeaf / keepOnlyPane', () => {
+		it('collapses a nested sibling into the parent slot', () => {
+			const next = removeLeaf(nested(), 'p2')
+			expect(asSplit(next!).second.kind).toBe('leaf')
+			expect(asLeaf(asSplit(next!).second).paneId).toBe('p3')
+			expect(countLeaves(next!)).toBe(2)
+		})
+
+		it('returns null for the last leaf', () => {
+			expect(removeLeaf({kind: 'leaf', paneId: 'p1'}, 'p1')).toBeNull()
+		})
+
+		it('returns the same node when the id is missing', () => {
+			const tree = nested()
+			expect(removeLeaf(tree, 'missing')).toBe(tree)
+		})
+
+		it('keepOnlyPane returns that leaf or null', () => {
+			const tree = nested()
+			expect(keepOnlyPane(tree, 'p2')?.paneId).toBe('p2')
+			expect(keepOnlyPane(tree, 'missing')).toBeNull()
+		})
+	})
+
+	describe('findNeighborPane', () => {
+		it('sees p3 to the right of p2 on the nested fixture', () => {
+			expect(findNeighborPane(nested(), 'p2', 'right')).toBe('p3')
+			expect(findNeighborPane(nested(), 'p3', 'left')).toBe('p2')
+		})
+
+		it('sees a downward neighbor from p1', () => {
+			const down = findNeighborPane(nested(), 'p1', 'down')
+			expect(down === 'p2' || down === 'p3').toBe(true)
+		})
+
+		it('returns null for a missing pane', () => {
+			expect(findNeighborPane(nested(), 'missing', 'right')).toBeNull()
+		})
+	})
+
+	describe('swapPanes', () => {
+		it('exchanges leaf positions while keeping each paneId with its metadata', () => {
+			const stamped = normalizeSessionRoot({
+				kind: 'split',
+				id: 's1',
+				dir: 'horizontal',
+				ratio: 0.5,
+				first: {kind: 'leaf', paneId: 'p1'},
+				second: {
+					kind: 'split',
+					id: 's2',
+					dir: 'vertical',
+					ratio: 0.5,
+					first: {kind: 'leaf', paneId: 'p2', cwd: 'D:\\a', profileId: 'pwsh'},
+					second: {kind: 'leaf', paneId: 'p3', cwd: 'D:\\b', profileId: 'cmd'},
+				},
+			})!
+			const next = swapPanes(stamped, 'p2', 'p3')
+			const a = findLeaf(next, 'p2')!
+			const b = findLeaf(next, 'p3')!
+			expect(a.cwd).toBe('D:\\a')
+			expect(a.profileId).toBe('pwsh')
+			expect(b.cwd).toBe('D:\\b')
+			expect(b.profileId).toBe('cmd')
+			// Positions exchanged: first slot of s2 should now be p3
+			const s2 = asSplit(asSplit(next).second)
+			expect(asLeaf(s2.first).paneId).toBe('p3')
+			expect(asLeaf(s2.second).paneId).toBe('p2')
+		})
+
+		it('is a no-op for the same or a missing id', () => {
+			const tree = nested()
+			expect(swapPanes(tree, 'p2', 'p2')).toBe(tree)
+			expect(swapPanes(tree, 'p2', 'missing')).toBe(tree)
+		})
+	})
+
+	describe('layoutPanes / splitBoundaries', () => {
+		it('maps horizontal then vertical geometry on nested()', () => {
+			const areas = layoutPanes(nested())
+			const p1 = areas.get('p1')!
+			const p2 = areas.get('p2')!
+			const p3 = areas.get('p3')!
+
+			// p1 is the top half (horizontal split)
+			expect(p1.rowStart).toBeLessThan(p1.rowEnd)
+			expect(p1.rowEnd).toBeLessThanOrEqual(p2.rowStart)
+			expect(p2.rowStart).toBe(p3.rowStart)
+			expect(p2.rowEnd).toBe(p3.rowEnd)
+			// p2 left of p3 (vertical split)
+			expect(p2.colEnd).toBeLessThanOrEqual(p3.colStart)
+		})
+
+		it('emits one boundary per split with matching dirs', () => {
+			const bounds = splitBoundaries(nested())
+			expect(bounds).toHaveLength(2)
+			const s1 = bounds.find(b => b.id === 's1')!
+			const s2 = bounds.find(b => b.id === 's2')!
+			expect(s1.dir).toBe('horizontal')
+			expect(s2.dir).toBe('vertical')
+			expect(s1.line).toBeGreaterThan(0)
+			expect(s1.line).toBeLessThan(1)
+			expect(s2.line).toBeGreaterThan(0)
+			expect(s2.line).toBeLessThan(1)
+		})
+	})
+
+	describe('insertPaneIntoTree', () => {
+		it('wraps the existing root and keeps the moved paneId', () => {
+			const cases = [
+				{position: 'left' as const, dir: 'vertical', newFirst: true},
+				{position: 'right' as const, dir: 'vertical', newFirst: false},
+				{position: 'top' as const, dir: 'horizontal', newFirst: true},
+				{position: 'bottom' as const, dir: 'horizontal', newFirst: false},
+				{position: 'center' as const, dir: 'vertical', newFirst: false},
+			]
+			const target = nested()
+			for (const {position, dir, newFirst} of cases) {
+				const next = asSplit(
+					insertPaneIntoTree(target, newLeaf('moved', 'D:\\m'), position),
+				)
+				expect(next.dir).toBe(dir)
+				expect(next.ratio).toBe(0.5)
+				const moved = asLeaf(newFirst ? next.first : next.second)
+				const kept = newFirst ? next.second : next.first
+				expect(moved.paneId).toBe('moved')
+				expect(moved.cwd).toBe('D:\\m')
+				// Target tree intact as the other child (no orphaned leaves)
+				expect(countLeaves(kept)).toBe(3)
+				expect(collectLeaves(kept).map(l => l.paneId)).toEqual([
+					'p1',
+					'p2',
+					'p3',
+				])
+			}
+		})
 	})
 
 	describe('updateSplitRatio', () => {

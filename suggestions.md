@@ -56,12 +56,12 @@ keep IDs stable. Grouped release view lives in [`ROADMAP.md`](ROADMAP.md).
 
 ## Hardening / follow-ups
 
-| ID       | Category     | Description                                                                     | Impact | Effort | Gate / note                          |
-| -------- | ------------ | ------------------------------------------------------------------------------- | ------ | ------ | ------------------------------------ |
-| FEAT-032 | Quality      | Raise coverage for `src/lib/panes.ts` and `focusTrap.ts`; pane regression tests | Medium | Low    | Code-ready; baseline 285 tests green |
-| FEAT-033 | CI           | ~~Windows CI job for `bun run build:electron`~~ (shipped)                       | Medium | Low    | `windows-electron-build` CI job      |
-| FOLLOW-1 | Distribution | Authenticode-sign sparse Explorer MSIX for zero-friction Win11 top-level menu   | Medium | Medium | **Blocked on certificate**           |
-| FOLLOW-2 | Git workflow | Full inline diff viewer polish beyond FEAT-028 (hunks/syntax highlight)         | Low    | High   | Defer until FEAT-028 ships           |
+| ID       | Category     | Description                                                                   | Impact | Effort | Gate / note                                                      |
+| -------- | ------------ | ----------------------------------------------------------------------------- | ------ | ------ | ---------------------------------------------------------------- |
+| FEAT-032 | Quality      | ~~Raise coverage for `src/lib/panes.ts`; pane regression tests~~ (shipped)    | Medium | Low    | panes.test.ts; swapPanes single-walk fix; focusTrap via FEAT-027 |
+| FEAT-033 | CI           | ~~Windows CI job for `bun run build:electron`~~ (shipped)                     | Medium | Low    | `windows-electron-build` CI job                                  |
+| FOLLOW-1 | Distribution | Authenticode-sign sparse Explorer MSIX for zero-friction Win11 top-level menu | Medium | Medium | **Blocked on certificate**                                       |
+| FOLLOW-2 | Git workflow | Full inline diff viewer polish beyond FEAT-028 (hunks/syntax highlight)       | Low    | High   | Defer until FEAT-028 ships                                       |
 
 ## Deferred / high-risk (design first)
 
@@ -94,7 +94,7 @@ keep IDs stable. Grouped release view lives in [`ROADMAP.md`](ROADMAP.md).
 
 - Plugin security is trust-based allowlist (FEAT-005 shipped); no signature/sandbox yet (FEAT-013/023)
 - ~~`PluginGitSnapshot` not on plugin API~~ (FEAT-026 shipped)
-- ~~`focusTrap.ts` has no unit tests~~ (FEAT-027 shipped); FEAT-032 still covers panes
+- ~~`focusTrap.ts` has no unit tests~~ (FEAT-027 shipped); ~~FEAT-032 panes coverage~~ (shipped)
 - ~~`getRemoteUrl()` uncached~~ (FEAT-019 shipped)
 - FEAT-016 full graph is high effort; scoped recent-commits list is the realistic slice
 - Win11 modern Explorer menu still needs Authenticode for zero-friction install (FOLLOW-1, cert-blocked)

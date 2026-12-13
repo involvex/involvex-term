@@ -14,7 +14,7 @@ Items below were checked against current code seams before being added.
 
 ## Now
 
-- [ ] FEAT-032: Raise coverage for `panes.ts`
+_(empty — pick from Later)_
 
 ## Later
 
@@ -24,6 +24,8 @@ Items below were checked against current code seams before being added.
 
 ## Done
 
+- [x] FEAT-032: Raise coverage for `panes.ts` (split/close/neighbor/swap/layout
+      regression tests; fix `swapPanes` two-pass id collapse)
 - [x] Dependency bumps: electron 45.6, eslint 10.16 (Dependabot, 2026-12-06)
 - [x] FEAT-033: Windows CI job for `bun run build:electron`
 - [x] FEAT-022: Per-project auto-start profile (`terminal.projectProfiles`)
@@ -110,12 +112,12 @@ Read-only git affordances. **No commit/stage UI** — use the shell.
 
 ## Hardening / distribution follow-ups
 
-| ID       | Item                                                                                                              | Status / gate                                |
-| -------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| FEAT-032 | Raise coverage for `src/lib/panes.ts` and `src/lib/focusTrap.ts`; add regression tests for pane split/close/focus | Code-ready; pure tests                       |
-| FEAT-033 | Add Windows CI job for `bun run build:electron` (no node-pty rebuild) to catch Windows-path/import regressions    | Code-ready; workflow change                  |
-| FOLLOW-1 | Authenticode-sign sparse Explorer MSIX for zero-friction Win11 top-level menu                                     | **Blocked on certificate** — not code-ready  |
-| FOLLOW-2 | Full inline diff viewer polish beyond FEAT-028 (hunks, syntax highlight)                                          | Defer until FEAT-028 ships and proves useful |
+| ID       | Item                                                                                                              | Status / gate                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| FEAT-032 | Raise coverage for `src/lib/panes.ts` and `src/lib/focusTrap.ts`; add regression tests for pane split/close/focus | **Shipped** (panes regression tests; focusTrap covered by FEAT-027) |
+| FEAT-033 | Add Windows CI job for `bun run build:electron` (no node-pty rebuild) to catch Windows-path/import regressions    | Code-ready; workflow change                                         |
+| FOLLOW-1 | Authenticode-sign sparse Explorer MSIX for zero-friction Win11 top-level menu                                     | **Blocked on certificate** — not code-ready                         |
+| FOLLOW-2 | Full inline diff viewer polish beyond FEAT-028 (hunks, syntax highlight)                                          | Defer until FEAT-028 ships and proves useful                        |
 
 ## Explicitly out of scope
 
