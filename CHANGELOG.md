@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.10.3] - 2026-12-13
+
+### Added
+
+- opt-in gist sync for shell memory (FEAT-031)
+- animated quake dropdown (FEAT-020)
+- named session layouts (FEAT-030)
+
+### Changed
+
+- test: pane tree regression coverage (FEAT-032)
+- build(deps-dev): bump prettier from 3.10.1 to 3.10.2 (#76)
+- build(deps): bump systeminformation from 5.33.31 to 5.33.33 (#75)
+- build(deps-dev): bump typescript-eslint from 8.74.0 to 8.75.0 (#77)
+- build(deps-dev): bump vite from 8.3.8 to 8.4.2 (#73)
+- bun dedupe
+
 ## [0.10.2] - 2026-12-06
 
 ### Added
