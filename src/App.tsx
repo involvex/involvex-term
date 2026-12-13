@@ -71,11 +71,13 @@ import {
 	type BranchList,
 	type CliCommand,
 	type GitStatus,
+	type NamedLayoutMeta,
 	type OpencodeStatus,
 	type PluginCommand,
 	type PluginStatusBarSegment,
 	type ProcInfo,
 	type QuickCommand,
+	type SessionTab,
 	type SysStats,
 	type UpdateStatus,
 } from './types'
@@ -83,6 +85,7 @@ import {
 // search are only fetched on first open, not on startup.
 const AboutModal = lazy(() => import('./components/AboutModal'))
 const CommandPalette = lazy(() => import('./components/CommandPalette'))
+const LayoutNameModal = lazy(() => import('./components/LayoutNameModal'))
 const ProcessManager = lazy(() => import('./components/ProcessManager'))
 const SearchBar = lazy(() => import('./components/SearchBar'))
 const SettingsModal = lazy(() => import('./components/SettingsModal'))
@@ -273,6 +276,9 @@ export default function App() {
 	const [recentDirs, setRecentDirs] = useState<string[]>([])
 	const [recentCommands, setRecentCommands] = useState<string[]>([])
 	const [clipboardClips, setClipboardClips] = useState<string[]>([])
+	/** Named layouts listed while the palette is open. */
+	const [namedLayouts, setNamedLayouts] = useState<NamedLayoutMeta[]>([])
+	const [layoutNameOpen, setLayoutNameOpen] = useState(false)
 	const [cwd, setCwd] = useState('')
 	const [searchOpen, setSearchOpen] = useState(false)
 	const [paletteOpen, setPaletteOpen] = useState(false)
@@ -867,8 +873,8 @@ export default function App() {
 		}
 	}, [paletteOpen, git?.cwd, git?.repoRoot, cwd])
 
-	// Refresh shell-memory rows when the palette opens (async IPC → setState
-	// in the continuation, same pattern as paletteBranches).
+	// Refresh shell-memory + layout rows when the palette opens (async IPC →
+	// setState in the continuation, same pattern as paletteBranches).
 	useEffect(() => {
 		if (!paletteOpen) return
 		const api = termApi()
@@ -878,12 +884,14 @@ export default function App() {
 			api.memoryRecentDirs(),
 			api.memoryRecentCommands(),
 			api.memoryClipboardList(),
+			api.layoutsList?.() ?? Promise.resolve([]),
 		])
-			.then(([dirs, cmds, clips]) => {
+			.then(([dirs, cmds, clips, layouts]) => {
 				if (cancelled) return
 				setRecentDirs(dirs)
 				setRecentCommands(cmds)
 				setClipboardClips(clips)
+				setNamedLayouts(layouts)
 			})
 			.catch(() => undefined)
 		return () => {
@@ -1581,31 +1589,152 @@ export default function App() {
 		[saveSettings, showToast],
 	)
 
+	/** Build SessionTab[] with live per-pane cwds for session / named layouts. */
+	const buildSessionTabs = useCallback(async (): Promise<SessionTab[]> => {
+		const api = termApi()
+		const tabsNow = tabsRef.current
+		const cwds = new Map<string, string | null>()
+		if (api) {
+			const ids = tabsNow.flatMap(t => collectLeaves(t.root).map(l => l.paneId))
+			if (ids.length > 0) {
+				for (const {id, cwd: paneCwd} of await api.ptyCwd(ids))
+					cwds.set(id, paneCwd)
+			}
+		}
+		return tabsNow.map(t => ({
+			title: t.customTitle || t.title,
+			customTitle: t.customTitle,
+			pinned: t.pinned || undefined,
+			color: t.color,
+			root: mapLeafCwd(t.root, cwds),
+		}))
+	}, [])
+
+	/** Replace all tabs from a saved SessionTab[] (kills existing PTYs). */
+	const applySessionTabs = useCallback((saved: SessionTab[]) => {
+		const killApi = termApi()
+		for (const t of tabsRef.current) {
+			for (const leaf of collectLeaves(t.root)) killApi?.ptyKill(leaf.paneId)
+		}
+		const startFallback =
+			settingsRef.current.terminal.startDir.trim() || undefined
+		const restored: TabInfo[] = []
+		for (const [i, st] of saved.entries()) {
+			const root = normalizeSessionRoot(st.root, startFallback)
+			if (!root) continue
+			tabSeq += 1
+			restored.push({
+				id: `tab-layout-${Date.now()}-${i}`,
+				title: st.title || `Tab ${tabSeq}`,
+				customTitle: st.customTitle,
+				pinned: st.pinned === true,
+				color: st.color,
+				cwd: undefined,
+				root,
+				activePaneId: firstLeaf(root).paneId,
+			})
+		}
+		if (restored.length === 0) {
+			const startDir = settingsRef.current.terminal.startDir.trim() || undefined
+			const nt = newTab(startDir, settingsRef.current.terminal.defaultProfileId)
+			setTabs([nt])
+			setActiveId(nt.id)
+			return
+		}
+		setTabs(restored)
+		setActiveId(restored[0].id)
+	}, [])
+
+	const saveNamedLayout = useCallback(
+		async (name: string) => {
+			const api = termApi()
+			if (!api?.layoutsSave) return
+			try {
+				const tabsSnap = await buildSessionTabs()
+				const res = await api.layoutsSave(name, tabsSnap)
+				if (!res.ok) {
+					showToast(res.error || 'Could not save layout', TOAST_ERROR_MS)
+					return
+				}
+				setNamedLayouts(await api.layoutsList())
+				showToast(`Saved layout “${res.name || name}”`)
+			} catch {
+				showToast('Could not save layout', TOAST_ERROR_MS)
+			}
+		},
+		[buildSessionTabs, showToast],
+	)
+
+	const restoreNamedLayout = useCallback(
+		async (name: string) => {
+			const api = termApi()
+			if (!api?.layoutsGet) return
+			const ok = api.dialogConfirm
+				? await api.dialogConfirm({
+						message: `Restore layout “${name}”?`,
+						detail:
+							'All current tabs and terminal sessions will be closed and replaced.',
+						title: 'Restore layout',
+						buttons: ['Restore', 'Cancel'],
+					})
+				: window.confirm(`Restore layout “${name}”? This closes all tabs.`)
+			if (!ok) return
+			try {
+				const layout = await api.layoutsGet(name)
+				if (!layout?.tabs?.length) {
+					showToast('Layout not found', TOAST_ERROR_MS)
+					return
+				}
+				applySessionTabs(layout.tabs)
+				showToast(`Restored layout “${layout.name}”`)
+				// Debounced persistSession runs after tabs state settles.
+			} catch {
+				showToast('Could not restore layout', TOAST_ERROR_MS)
+			}
+		},
+		[applySessionTabs, showToast],
+	)
+
+	const deleteNamedLayout = useCallback(
+		async (name: string) => {
+			const api = termApi()
+			if (!api?.layoutsDelete) return
+			const ok = api.dialogConfirm
+				? await api.dialogConfirm({
+						message: `Delete layout “${name}”?`,
+						title: 'Delete layout',
+						buttons: ['Delete', 'Cancel'],
+					})
+				: window.confirm(`Delete layout “${name}”?`)
+			if (!ok) return
+			try {
+				const res = await api.layoutsDelete(name)
+				if (!res.ok) {
+					showToast(res.error || 'Could not delete layout', TOAST_ERROR_MS)
+					return
+				}
+				setNamedLayouts(await api.layoutsList())
+				showToast(`Deleted layout “${name}”`)
+			} catch {
+				showToast('Could not delete layout', TOAST_ERROR_MS)
+			}
+		},
+		[showToast],
+	)
+
 	// Snapshot tabs (split trees + live per-pane cwds) for session restore.
 	const persistSession = useCallback(async () => {
 		const api = termApi()
 		if (!api) return
 		try {
-			const tabsNow = tabsRef.current
-			const ids = tabsNow.flatMap(t => collectLeaves(t.root).map(l => l.paneId))
-			const cwds = new Map<string, string | null>()
-			if (ids.length > 0) {
-				for (const {id, cwd} of await api.ptyCwd(ids)) cwds.set(id, cwd)
-			}
 			await api.sessionSave({
 				version: 1,
-				tabs: tabsNow.map(t => ({
-					title: t.customTitle || t.title,
-					customTitle: t.customTitle,
-					pinned: t.pinned || undefined,
-					color: t.color,
-					root: mapLeafCwd(t.root, cwds),
-				})),
+				tabs: await buildSessionTabs(),
 			})
 		} catch {
 			/* best-effort */
 		}
-	}, [])
+	}, [buildSessionTabs])
 
 	// Debounced save on any tab/pane change…
 	useEffect(() => {
@@ -1768,6 +1897,24 @@ export default function App() {
 				title: 'About Involvex-Term',
 				run: () => setShowAbout(true),
 			},
+			{
+				id: 'cmd:save-layout',
+				title: 'Save layout as…',
+				hint: 'named session',
+				run: () => setLayoutNameOpen(true),
+			},
+			...namedLayouts.map(l => ({
+				id: `cmd:restore-layout-${l.name}`,
+				title: `Restore layout: ${l.name}`,
+				hint: `${l.tabCount} tab${l.tabCount === 1 ? '' : 's'}`,
+				run: () => void restoreNamedLayout(l.name),
+			})),
+			...namedLayouts.map(l => ({
+				id: `cmd:delete-layout-${l.name}`,
+				title: `Delete layout: ${l.name}`,
+				hint: 'named session',
+				run: () => void deleteNamedLayout(l.name),
+			})),
 			...snippetTemplatesForPalette(settings.terminal.snippets).map(t => ({
 				id: snippetTemplatePaletteId(t.id),
 				title: `Add snippet: ${t.name}`,
@@ -1893,6 +2040,9 @@ export default function App() {
 			writeRecentCommand,
 			pasteClipboardClip,
 			addSnippetFromTemplate,
+			namedLayouts,
+			restoreNamedLayout,
+			deleteNamedLayout,
 		],
 	)
 
@@ -2142,6 +2292,17 @@ export default function App() {
 						tabId={activeTab.activePaneId}
 						commands={paletteCommands}
 						onClose={handleClosePalette}
+					/>
+				</Suspense>
+			)}
+			{layoutNameOpen && (
+				<Suspense fallback={null}>
+					<LayoutNameModal
+						onClose={() => setLayoutNameOpen(false)}
+						onSubmit={name => {
+							setLayoutNameOpen(false)
+							void saveNamedLayout(name)
+						}}
 					/>
 				</Suspense>
 			)}

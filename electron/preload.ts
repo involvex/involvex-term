@@ -80,6 +80,17 @@ export interface TermApi {
 	sessionGet: () => Promise<unknown>
 	sessionSave: (state: unknown) => Promise<unknown>
 	sessionSaveSync: (state: unknown) => void
+	layoutsList: () => Promise<
+		Array<{name: string; savedAt: number; tabCount: number}>
+	>
+	layoutsGet: (
+		name: string,
+	) => Promise<{name: string; savedAt: number; tabs: unknown[]} | null>
+	layoutsSave: (
+		name: string,
+		tabs: unknown[],
+	) => Promise<{ok: boolean; name?: string; error?: string}>
+	layoutsDelete: (name: string) => Promise<{ok: boolean; error?: string}>
 	clipboardWrite: (text: string) => Promise<void>
 	clipboardRead: () => Promise<string>
 	clipboardHasImage: () => Promise<boolean>
@@ -315,6 +326,10 @@ const api: TermApi = {
 	sessionGet: () => ipcRenderer.invoke('session:get'),
 	sessionSave: state => ipcRenderer.invoke('session:save', state),
 	sessionSaveSync: state => ipcRenderer.send('session:save', state),
+	layoutsList: () => ipcRenderer.invoke('layouts:list'),
+	layoutsGet: name => ipcRenderer.invoke('layouts:get', {name}),
+	layoutsSave: (name, tabs) => ipcRenderer.invoke('layouts:save', {name, tabs}),
+	layoutsDelete: name => ipcRenderer.invoke('layouts:delete', {name}),
 	clipboardWrite: text => ipcRenderer.invoke('clipboard:write', {text}),
 	clipboardRead: () => ipcRenderer.invoke('clipboard:read'),
 	clipboardHasImage: () => ipcRenderer.invoke('clipboard:has-image'),
