@@ -236,24 +236,12 @@ export function findNeighborPane(
 	return best?.id ?? null
 }
 
-function replaceLeaf(
-	node: PaneNode,
-	paneId: string,
-	replacement: PaneLeaf,
-): PaneNode {
-	if (node.kind === 'leaf') {
-		return node.paneId === paneId ? replacement : node
-	}
-	return {
-		...node,
-		first: replaceLeaf(node.first, paneId, replacement),
-		second: replaceLeaf(node.second, paneId, replacement),
-	}
-}
-
 /**
  * Swap two panes' on-screen positions without remounting terminals
  * (exchange pane ids + metadata on the two leaf nodes).
+ *
+ * Must walk once: sequential replace-by-id puts paneB's id into A's slot
+ * first, then a second pass matches both leaves and collapses them.
  */
 export function swapPanes(
 	root: PaneNode,
@@ -275,9 +263,19 @@ export function swapPanes(
 		cwd: la.cwd,
 		profileId: la.profileId,
 	}
-	let next = replaceLeaf(root, paneA, atA)
-	next = replaceLeaf(next, paneB, atB)
-	return next
+	const walk = (node: PaneNode): PaneNode => {
+		if (node.kind === 'leaf') {
+			if (node.paneId === paneA) return atA
+			if (node.paneId === paneB) return atB
+			return node
+		}
+		return {
+			...node,
+			first: walk(node.first),
+			second: walk(node.second),
+		}
+	}
+	return walk(root)
 }
 
 /** Collapse the tree to a single leaf. */

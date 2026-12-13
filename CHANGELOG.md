@@ -55,36 +55,13 @@
 
 ### Added
 
-- Git footer Changes: click a row for a read-only capped `git diff` preview
-  modal; Copy path and Reveal in Explorer on each row (FEAT-028, FEAT-029)
-- Git footer **Recent commits…**: last 5 `--oneline` entries (read-only);
-  click copies `hash subject` (FEAT-016)
-- Focus-trap unit tests (Tab / Shift+Tab cycle, restore on close); Process
-  Manager dialog uses `trapFocus` + `aria-modal` (FEAT-027)
-- Plugin API: read-only `api.git.get(cwd)` snapshot and `api.pty.onPrompt`;
-  mirrored in `@involvex/term-sdk` 0.1.1; hello-plugin smoke (FEAT-026)
-- Cache git remote URLs per repo root + remote name with TTL; cleared by
-  `invalidateGitCache` on fetch/pull/push/checkout (FEAT-019)
-- Custom background-pane completion sound (FEAT-017): optional
-  `terminal.completionSound` path; HTMLAudioElement via local data URL;
-  invalid/missing files ignored; not Gist-synced
-- Opt-in spoken readout when a background pane finishes (FEAT-007):
-  `terminal.completionSpeech` via Web Speech API; works with or without the
-  toast
-- Plugin trust gate (FEAT-005): plugins stay discovered-only until the folder
-  name is on `plugins.trusted`; Settings → Plugins confirms on enable, lists
-  awaiting-trust with entry paths, and shows load errors with source
+- Pane tree regression tests for session repair, split/close, neighbor/swap,
+  layout, and insert (FEAT-032)
 
-### Changed
+### Fixed
 
-- Docs: roadmap refreshed with verified v0.12–v0.14 shipable phases, scoped
-  FEAT-016, new FEAT-026–033 backlog IDs, and explicit cert/design gates;
-  `suggestions.md` synced as the stable ID backlog
-- Docs: Microsoft Store listing is live
-  (https://apps.microsoft.com/detail/9NBNBH9CJ507); dual-channel install CTAs
-  on README / docs site; ROADMAP v0.11 marked shipped
-- Docs / GitHub Pages: official Microsoft Store badge
-  (`ms-store-badge` on Pages; static `get.microsoft.com` image on README)
+- `swapPanes` collapsed both leaves onto one id when swapping (two-pass
+  replace-by-id); now walks once (FEAT-032)
 
 ## [0.10.0] - 2026-11-22
 
